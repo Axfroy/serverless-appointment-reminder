@@ -1,0 +1,169 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { INTAKE_FIELD_LIMITS } from '../../utils/intake';
+---
+
+<AdminLayout
+  active="intake"
+  title="Admisiones"
+  description="Panel privado para administrar enlaces únicos de admisión."
+>
+  <main id="main" class="min-h-screen bg-[#f5f8f6] px-4 py-6 text-[var(--color-deep-text)] md:px-8 md:py-10">
+    <section class="mx-auto max-w-6xl">
+      <div class="flex flex-col gap-5 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-[var(--color-serene-dark)]">Panel privado</p>
+          <h1 class="mt-3 font-serif text-4xl font-bold md:text-5xl">Enlaces de admisión</h1>
+          <p class="mt-3 max-w-2xl text-sm leading-7 text-slate-600 md:text-base">
+            Generá enlaces únicos para pacientes cuyo inicio de terapia ya fue confirmado. El enlace se cierra después
+            del envío para proteger la confidencialidad.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.5fr)]">
+        <section
+          class="min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:p-6"
+          aria-labelledby="createTitle"
+        >
+          <h2 id="createTitle" class="font-serif text-2xl font-bold">Crear enlace</h2>
+          <p class="mt-2 text-sm leading-6 text-slate-600">
+            Usá una referencia administrativa breve, sin diagnósticos ni detalles clínicos.
+          </p>
+
+          <form id="adminCreateIntakeLinkForm" class="mt-6 space-y-5" novalidate>
+            <div class="space-y-2">
+              <label class="block text-sm font-bold text-slate-700" for="referenceLabelInput">
+                Referencia administrativa
+              </label>
+              <input
+                id="referenceLabelInput"
+                class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-slate-900 transition placeholder:text-slate-300 focus:border-[var(--color-serene-blue)] focus:outline-none focus:ring-2 focus:ring-[rgba(127,166,192,0.18)]"
+                maxlength={INTAKE_FIELD_LIMITS.adminLabelMax}
+                name="reference_label"
+                placeholder="Ej: Familia Gómez - mayo"
+                required
+                type="text"
+                aria-describedby="referenceLabelError"
+              />
+              <p
+                id="referenceLabelError"
+                class="hidden text-sm font-medium text-red-600"
+                data-error-for="reference_label"
+              >
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <label class="block text-sm font-bold text-slate-700" for="expiryDaysInput">Vigencia</label>
+              <div
+                class="flex items-center overflow-hidden rounded-2xl border border-slate-200 bg-white focus-within:border-[var(--color-serene-blue)] focus-within:ring-2 focus-within:ring-[rgba(127,166,192,0.18)]"
+              >
+                <input
+                  id="expiryDaysInput"
+                  class="min-w-0 flex-1 px-4 py-3.5 text-slate-900 focus:outline-none"
+                  inputmode="numeric"
+                  max={INTAKE_FIELD_LIMITS.maxExpiryDays}
+                  min="1"
+                  name="expires_in_days"
+                  required
+                  type="number"
+                  value={String(INTAKE_FIELD_LIMITS.defaultExpiryDays)}
+                  aria-describedby="expiryDaysError"
+                />
+                <span class="border-l border-slate-200 px-4 text-sm font-semibold text-slate-500">días</span>
+              </div>
+              <p id="expiryDaysError" class="hidden text-sm font-medium text-red-600" data-error-for="expires_in_days">
+              </p>
+            </div>
+
+            <button
+              id="createIntakeLinkButton"
+              class="cta-primary-button w-full rounded-2xl px-5 py-3.5 text-base font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+              type="submit"
+            >
+              Crear enlace único
+            </button>
+            <p id="adminCreateError" class="hidden text-sm font-medium text-red-600" aria-live="polite"></p>
+          </form>
+
+          <div
+            id="createdIntakeLinkPanel"
+            class="mt-6 hidden rounded-2xl border border-[var(--color-serene-blue)]/30 bg-[var(--color-serene-blue)]/8 p-4"
+            aria-live="polite"
+          >
+            <p class="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-serene-dark)]">Enlace creado</p>
+            <p class="mt-2 text-sm leading-6 text-slate-700">
+              Copialo ahora. Por seguridad, el token completo solo se muestra al crearlo.
+            </p>
+            <div class="mt-4 flex gap-2">
+              <input
+                id="createdIntakeLinkInput"
+                class="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-3 py-3 text-xs text-slate-700"
+                readonly
+                type="text"
+                value=""
+                aria-label="Enlace único creado"
+              />
+              <button
+                id="copyCreatedIntakeLinkButton"
+                class="rounded-2xl bg-[var(--color-cool-accent)] px-4 py-3 text-sm font-bold text-white transition hover:bg-[var(--color-cool-accent-dark)]"
+                type="button"
+              >
+                Copiar
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:p-6"
+          aria-labelledby="linksTitle"
+        >
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 id="linksTitle" class="font-serif text-2xl font-bold">Historial de enlaces</h2>
+              <p class="mt-2 text-sm leading-6 text-slate-600">
+                Se listan metadatos y auditoría mínima, no datos del formulario.
+              </p>
+            </div>
+            <button
+              id="refreshIntakeLinksButton"
+              class="rounded-2xl border border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-[var(--color-serene-blue)] hover:text-[var(--color-serene-dark)]"
+              type="button"
+            >
+              Actualizar
+            </button>
+          </div>
+
+          <p id="adminListError" class="mt-4 hidden text-sm font-medium text-red-600" aria-live="polite"></p>
+
+          <div class="mt-5 overflow-x-auto">
+            <table class="min-w-full border-separate border-spacing-0 text-left text-sm">
+              <thead class="text-xs uppercase tracking-[0.14em] text-slate-500">
+                <tr>
+                  <th class="border-b border-slate-200 py-3 pr-4 font-bold">Referencia</th>
+                  <th class="border-b border-slate-200 px-4 py-3 font-bold">Estado</th>
+                  <th class="border-b border-slate-200 px-4 py-3 font-bold">Vence</th>
+                  <th class="border-b border-slate-200 px-4 py-3 font-bold">Creado por</th>
+                  <th class="border-b border-slate-200 py-3 pl-4 text-right font-bold">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="intakeLinksTableBody" class="align-top"></tbody>
+            </table>
+          </div>
+
+          <p id="emptyIntakeLinksMessage" class="hidden py-8 text-center text-sm leading-6 text-slate-500">
+            Todavía no hay enlaces creados.
+          </p>
+        </section>
+      </div>
+    </section>
+  </main>
+</AdminLayout>
+
+<script>
+  import { initAdminIntakeLinks } from '../../scripts/admin-intake';
+
+  initAdminIntakeLinks();
+</script>

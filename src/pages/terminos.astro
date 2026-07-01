@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../utils/constants';
+import { buildBreadcrumbSchema } from '../utils/seo';
+
+const schemaJson = buildBreadcrumbSchema([
+  { name: 'Inicio', href: '/' },
+  { name: 'Términos de Uso', href: '/terminos/' },
+]);
+---
+
+<BaseLayout
+  title={`Términos de Uso | ${SITE.shortName}`}
+  description="Condiciones de uso del sitio web del Consultorio de Psicología."
+  schemaJson={schemaJson}
+  noIndex={true}
+>
+  <main id="main" class="min-h-screen bg-[var(--color-cool-bg)] py-20 px-4">
+    <article class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-10">
+      <h1 class="font-serif text-3xl font-bold text-gray-900 mb-6">Términos de Uso</h1>
+      <p class="text-gray-600 mb-4">
+        Este sitio tiene fines informativos y de contacto profesional. La información publicada no reemplaza una
+        evaluación clínica personalizada.
+      </p>
+      <p class="text-gray-600 mb-4">
+        El envío del formulario no garantiza disponibilidad inmediata ni establece una relación terapéutica hasta la
+        coordinación y confirmación explícita de una primera entrevista.
+      </p>
+      <p class="text-gray-600 mb-4">
+        No se atienden urgencias por este medio. Para emergencias, acudí a una guardia o llamá al servicio local de
+        emergencias.
+      </p>
+      <a
+        href="/#inicio"
+        class="inline-flex mt-4 font-bold text-[var(--color-serene-blue)] hover:text-[var(--color-serene-dark)]"
+      >
+        Volver al inicio
+      </a>
+    </article>
+  </main>
+</BaseLayout>

@@ -1,0 +1,76 @@
+:root {
+  --section-px: 1.5rem;
+  --section-py-none: 0rem;
+  --section-py-compact: 1.5rem;
+  --section-py-default: 2.5rem;
+  --section-py-spacious: 3rem;
+  --section-max-default: 72rem;
+  --section-max-medium: 64rem;
+  --section-max-narrow: 56rem;
+  --section-max-wide: 80rem;
+  --section-anchor-offset: 4.0625rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --section-px: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --section-py-compact: 2rem;
+    --section-py-default: 3rem;
+    --section-py-spacious: 5rem;
+    --section-anchor-offset: 7.0625rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --section-px: 2rem;
+  }
+}
+
+@layer components {
+  .section-shell {
+    padding-block: var(--section-py-default);
+  }
+
+  .section-shell--compact {
+    padding-block: var(--section-py-compact);
+    padding-bottom: var(--section-py-spacious);
+  }
+
+  .section-shell--spacious {
+    padding-block: var(--section-py-spacious);
+  }
+
+  .section-shell--none {
+    padding-block: var(--section-py-none);
+  }
+
+  .section-inner {
+    width: 100%;
+    max-width: var(--section-max-default);
+    min-width: 0;
+    margin-inline: auto;
+    padding-inline: var(--section-px);
+  }
+
+  .section-inner--medium {
+    max-width: var(--section-max-medium);
+  }
+
+  .section-inner--narrow {
+    max-width: var(--section-max-narrow);
+  }
+
+  .section-inner--wide {
+    max-width: var(--section-max-wide);
+  }
+
+  [data-section][id] {
+    scroll-margin-top: var(--section-anchor-offset);
+  }
+}

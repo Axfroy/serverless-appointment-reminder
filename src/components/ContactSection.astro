@@ -1,0 +1,474 @@
+---
+import Modal from './Modal.astro';
+import Section from './Section.astro';
+import { PRIVACY_POLICY } from '../data/legal';
+import { CONTACT_FIELD_LIMITS } from '../utils/contact-form';
+import { SITE } from '../utils/constants';
+import { CONTACT_FORM_FIELDS } from '../utils/types';
+
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? '';
+const hasTurnstileSiteKey = Boolean(turnstileSiteKey);
+const turnstileMode = hasTurnstileSiteKey ? 'required' : import.meta.env.DEV ? 'manual' : 'disabled';
+const successWhatsappHref = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(
+  'Hola, acabo de enviar el formulario y quisiera coordinar una primera entrevista.',
+)}`;
+const fields = CONTACT_FORM_FIELDS;
+const fieldClass = 'space-y-2';
+const labelClass = 'block text-sm font-bold text-slate-700';
+const inputClass =
+  'w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-[var(--color-deep-text)] transition placeholder:text-slate-300 focus:border-[var(--color-serene-blue)] focus:outline-none focus:ring-2 focus:ring-[rgba(127,166,192,0.18)] aria-[invalid=true]:border-red-400 aria-[invalid=true]:bg-red-50/70 aria-[invalid=true]:focus:border-red-400 aria-[invalid=true]:focus:ring-red-100';
+const optionalInputClass =
+  'w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-[var(--color-deep-text)] transition placeholder:text-slate-300 focus:border-[var(--color-serene-blue)] focus:outline-none focus:ring-2 focus:ring-[rgba(127,166,192,0.18)] aria-[invalid=true]:border-red-400 aria-[invalid=true]:bg-red-50/70 aria-[invalid=true]:focus:border-red-400 aria-[invalid=true]:focus:ring-red-100';
+const errorClass = 'hidden text-sm font-medium text-red-600';
+const requiredMarkClass = 'ml-1 text-[var(--color-serene-dark)]';
+---
+
+<Section class="bg-[var(--color-cool-bg)]" id="contacto">
+  <div
+    class="mx-2 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_28px_70px_rgba(31,54,73,0.10)] sm:mx-0"
+  >
+    <div class="p-8 md:p-10">
+      <p class="text-sm font-bold uppercase tracking-[0.24em] text-[var(--color-serene-dark)]">Primer paso</p>
+      <h2 class="mt-3 font-serif text-4xl font-bold text-[var(--color-deep-text)] md:text-5xl">
+        Solicitar una primera entrevista
+      </h2>
+      <p class="mt-4 max-w-3xl text-sm leading-7 text-slate-600 md:text-base md:leading-8">
+        Contame brevemente qué te gustaría consultar y voy a ponerme en contacto con vos para coordinar.
+      </p>
+
+      <form
+        id="contactForm"
+        class="mt-8 grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2 md:gap-y-6"
+        data-turnstile-mode={turnstileMode}
+        method="POST"
+        novalidate
+      >
+        <input id="ctaVariantField" name={fields.ctaVariant} type="hidden" value="" />
+        <input id="phoneInput" name={fields.phone} type="hidden" value="" />
+
+        <p class="hidden">
+          <label for="botField">No completar:</label>
+          <input id="botField" name={fields.botField} />
+        </p>
+
+        <div class={`${fieldClass} md:col-span-2`}>
+          <label class={labelClass} for="tutorNameInput">
+            Tu nombre completo
+            <span aria-hidden="true" class={requiredMarkClass}>*</span>
+            <span class="sr-only"> obligatorio</span>
+          </label>
+          <input
+            autocomplete="name"
+            class={inputClass}
+            id="tutorNameInput"
+            maxlength={CONTACT_FIELD_LIMITS.nameMax}
+            name={fields.tutorName}
+            placeholder="Ej: María García"
+            required
+            type="text"
+            aria-describedby="tutorNameError"
+          />
+          <p id="tutorNameError" aria-live="polite" class={errorClass}></p>
+        </div>
+
+        <div class={fieldClass}>
+          <label class={labelClass} for="emailInput">
+            Tu correo electrónico
+            <span aria-hidden="true" class={requiredMarkClass}>*</span>
+            <span class="sr-only"> obligatorio</span>
+          </label>
+          <input
+            autocomplete="email"
+            class={inputClass}
+            id="emailInput"
+            maxlength={CONTACT_FIELD_LIMITS.emailMax}
+            name={fields.email}
+            placeholder="correo@ejemplo.com"
+            required
+            type="email"
+            aria-describedby="emailError"
+          />
+          <p id="emailError" aria-live="polite" class={errorClass}></p>
+        </div>
+
+        <div class={fieldClass}>
+          <label class={labelClass} for="phoneDisplayInput">
+            Tu teléfono de contacto
+            <span aria-hidden="true" class={requiredMarkClass}>*</span>
+            <span class="sr-only"> obligatorio</span>
+          </label>
+          <div
+            id="phoneFieldShell"
+            class="flex items-stretch overflow-hidden rounded-2xl border border-slate-200 bg-white transition focus-within:border-[var(--color-serene-blue)] focus-within:ring-2 focus-within:ring-[rgba(127,166,192,0.18)] data-[invalid=true]:border-red-400 data-[invalid=true]:bg-red-50/70 data-[invalid=true]:focus-within:border-red-400 data-[invalid=true]:focus-within:ring-red-100"
+          >
+            <span
+              aria-hidden="true"
+              class="flex select-none items-center border-r border-slate-200 px-4 text-sm font-semibold tracking-[0.12em] text-[var(--color-serene-dark)]"
+            >
+              +54 9
+            </span>
+            <input
+              autocomplete="tel-national"
+              class="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-[var(--color-deep-text)] placeholder:text-slate-300 focus:outline-none"
+              id="phoneDisplayInput"
+              inputmode="numeric"
+              maxlength="12"
+              placeholder="11 XXXX-XXXX"
+              required
+              type="tel"
+              aria-describedby="phoneError"
+            />
+          </div>
+          <p id="phoneError" aria-live="polite" class={errorClass}></p>
+        </div>
+
+        <div class="md:col-span-2 rounded-2xl bg-[var(--color-serene-dark)]/5 p-4 md:p-5">
+          <div class="flex items-center gap-4">
+            <span class="h-px flex-1 bg-slate-200"></span>
+            <p class="text-center text-[0.72rem] font-bold uppercase tracking-[0.22em] text-[var(--color-serene-dark)]">
+              Datos del niño/a · opcionales
+            </p>
+            <span class="h-px flex-1 bg-slate-200"></span>
+          </div>
+          <p class="mt-2 text-center text-sm text-slate-600">
+            Si querés, podés completar estos datos ahora o conversarlos conmigo más adelante.
+          </p>
+
+          <div class="mt-4 grid grid-cols-[minmax(0,1fr)_5.5rem] gap-4 items-end md:grid-cols-2 md:gap-6">
+            <div class={fieldClass}>
+              <label class={labelClass} for="childNameInput">Nombre de tu hijo/a</label>
+              <input
+                class={optionalInputClass}
+                id="childNameInput"
+                maxlength={CONTACT_FIELD_LIMITS.nameMax}
+                name={fields.childName}
+                placeholder="Ej: Leo"
+                type="text"
+                aria-describedby="childNameError"
+              />
+              <p id="childNameError" aria-live="polite" class={errorClass}></p>
+            </div>
+
+            <div class={fieldClass}>
+              <label class={labelClass} for="childAgeInput">
+                <span class="md:hidden">Edad</span>
+                <span class="hidden md:inline">Edad de tu hijo/a</span>
+              </label>
+              <input
+                class={`${optionalInputClass} px-3 text-center md:px-4 md:text-left`}
+                id="childAgeInput"
+                inputmode="numeric"
+                maxlength="2"
+                name={fields.childAge}
+                placeholder="8"
+                type="text"
+                aria-describedby="childAgeError"
+              />
+              <p id="childAgeError" aria-live="polite" class={errorClass}></p>
+            </div>
+          </div>
+        </div>
+
+        <div class={`${fieldClass} md:col-span-2`}>
+          <label class={labelClass} for="reasonInput">
+            ¿Qué te gustaría consultar?
+            <span aria-hidden="true" class={requiredMarkClass}>*</span>
+            <span class="sr-only"> obligatorio</span>
+          </label>
+          <p class="text-xs leading-6 text-slate-500">
+            Podés contármelo brevemente con tus palabras. No hace falta incluir información sensible por este medio.
+          </p>
+          <textarea
+            class={`${inputClass} min-h-10 resize-none`}
+            id="reasonInput"
+            maxlength={CONTACT_FIELD_LIMITS.reasonMax}
+            name={fields.reason}
+            placeholder="Ej: Me gustaría conversar sobre..."
+            required
+            rows="4"
+            aria-describedby="reasonError"></textarea>
+          <p id="reasonError" aria-live="polite" class={errorClass}></p>
+        </div>
+
+        <div class="md:col-span-2 space-y-1.5 md:space-y-2">
+          <label class="flex items-start gap-3 text-sm leading-7 text-slate-600" for="contactConsentInput">
+            <input
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-[var(--color-serene-dark)] focus:ring-[var(--color-serene-blue)]"
+              id="contactConsentInput"
+              name={fields.consent}
+              required
+              type="checkbox"
+              aria-describedby="contactConsentError"
+            />
+            <span class="text-xs md:text-sm">
+              Confirmo que soy padre/madre/tutor y autorizo que me contacten a partir de los datos enviados. También leí
+              y acepto la
+              <a
+                id="privacyPolicyLink"
+                class="ml-1 font-bold text-[var(--color-serene-dark)] underline underline-offset-2 hover:text-[var(--color-serene-blue)]"
+                href="/privacidad"
+              >
+                Política de Privacidad
+              </a>
+              .
+              <span aria-hidden="true" class={requiredMarkClass}>*</span>
+              <span class="sr-only"> obligatorio</span>
+            </span>
+          </label>
+          <p id="contactConsentError" aria-live="polite" class={`${errorClass} ml-7`}></p>
+        </div>
+
+        <div class="md:col-span-2 -mt-3 h-0 min-h-0 overflow-hidden md:-mt-1 md:h-auto md:overflow-visible">
+          {
+            hasTurnstileSiteKey && (
+              <div
+                id="contactTurnstile"
+                class="cf-turnstile"
+                data-sitekey={turnstileSiteKey}
+                data-theme="light"
+                data-language="es"
+                data-callback="onContactTurnstileSuccess"
+                data-error-callback="onContactTurnstileError"
+                data-expired-callback="onContactTurnstileExpired"
+                data-timeout-callback="onContactTurnstileTimeout"
+              />
+            )
+          }
+        </div>
+
+        <div class="md:col-span-2 -mt-2 pt-0 md:mt-0">
+          <button
+            id="contactSubmitBtn"
+            class="cta-primary-button w-full rounded-2xl px-6 py-4 text-lg font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            type="submit"
+          >
+            <span id="contactSubmitText">Solicitar primera entrevista</span>
+            <span id="contactSubmitLoader" class="submit-loading-dots hidden">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+          </button>
+          {
+            turnstileMode === 'disabled' && (
+              <p class="pt-3 text-center text-sm font-medium text-red-600">
+                El formulario no está disponible temporalmente porque falta configurar la verificación de seguridad.
+              </p>
+            )
+          }
+          <p id="contactFormError" aria-live="polite" class="hidden pt-3 text-center text-sm font-medium text-red-600">
+          </p>
+        </div>
+      </form>
+
+      <Modal
+        id="contactSuccessModal"
+        dialogId="contactSuccessDialog"
+        titleId="contactSuccessTitle"
+        descriptionId="contactSuccessDescription"
+      >
+        <div
+          class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[var(--color-serene-blue)] to-[var(--color-cool-accent)]"
+        >
+        </div>
+        <div
+          class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-cool-accent)]/12 text-[var(--color-cool-accent-dark)]"
+        >
+          <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M4.5 12.75l6 6 9-13.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <p class="mt-6 text-center text-xs font-bold uppercase tracking-[0.24em] text-[var(--color-serene-dark)]">
+          Solicitud enviada
+        </p>
+        <h4
+          id="contactSuccessTitle"
+          class="mt-3 text-center font-serif text-3xl font-bold text-[var(--color-deep-text)]"
+        >
+          Gracias por escribir
+        </h4>
+        <p id="contactSuccessDescription" class="mt-4 text-center text-base leading-7 text-slate-600">
+          Voy a ponerme en contacto con vos para coordinar una primera entrevista y orientarte sobre el mejor próximo
+          paso.
+        </p>
+        <p class="mt-3 text-center text-sm leading-6 text-slate-600">
+          Si preferís continuar por WhatsApp, también podés escribirme por ahí.
+        </p>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <button
+            id="contactSuccessCloseBtn"
+            data-modal-close
+            class="flex-1 rounded-2xl bg-[var(--color-cool-accent)] px-5 py-3.5 text-base font-bold text-white transition hover:bg-[var(--color-cool-accent-dark)]"
+            type="button"
+          >
+            Entendido
+          </button>
+          <a
+            id="contactSuccessWhatsappLink"
+            class="flex-1 rounded-2xl border border-slate-200 px-5 py-3.5 text-center text-base font-bold text-[var(--color-deep-text)] transition hover:border-[var(--color-serene-blue)] hover:text-[var(--color-serene-dark)]"
+            href={successWhatsappHref}
+            rel="noreferrer"
+            target="_blank"
+          >
+            Escribir por WhatsApp
+          </a>
+        </div>
+      </Modal>
+
+      <Modal
+        id="privacyPolicyModal"
+        dialogId="privacyPolicyDialog"
+        titleId="privacyPolicyTitle"
+        descriptionId="privacyPolicyDescription"
+        dialogClass="max-w-2xl"
+      >
+        <button
+          aria-label="Cerrar política de privacidad"
+          class="absolute right-5 top-5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:border-[var(--color-serene-blue)] hover:text-[var(--color-serene-dark)]"
+          data-modal-close
+          type="button"
+        >
+          <span aria-hidden="true" class="text-xl leading-none">×</span>
+        </button>
+        <p class="text-xs font-bold uppercase tracking-[0.24em] text-[var(--color-serene-dark)]">Antes de enviar</p>
+        <h4 id="privacyPolicyTitle" class="mt-3 pr-12 font-serif text-3xl font-bold text-[var(--color-deep-text)]">
+          {PRIVACY_POLICY.title}
+        </h4>
+        <div id="privacyPolicyDescription" class="mt-5 space-y-4 text-sm leading-7 text-slate-600 md:text-base">
+          {PRIVACY_POLICY.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+        <div class="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row">
+          <button
+            class="flex-1 rounded-2xl bg-[var(--color-cool-accent)] px-5 py-3.5 text-base font-bold text-white transition hover:bg-[var(--color-cool-accent-dark)]"
+            data-modal-close
+            type="button"
+          >
+            Entendido
+          </button>
+          <a
+            class="flex-1 rounded-2xl border border-slate-200 px-5 py-3.5 text-center text-base font-bold text-[var(--color-deep-text)] transition hover:border-[var(--color-serene-blue)] hover:text-[var(--color-serene-dark)]"
+            href="/privacidad"
+          >
+            Abrir página completa
+          </a>
+        </div>
+      </Modal>
+    </div>
+  </div>
+</Section>
+
+<script>
+  (() => {
+    const contactSection = document.getElementById('contacto');
+    if (!(contactSection instanceof HTMLElement)) return;
+
+    let loadPromise: Promise<void> | null = null;
+    const loadContactSection = () => {
+      loadPromise ??= import('../scripts/contact-section')
+        .then(({ initContactSection }) => {
+          initContactSection();
+        })
+        .catch(() => undefined);
+
+      return loadPromise;
+    };
+
+    const alignContactSection = () => {
+      const nav = document.getElementById('siteNav');
+      const navBottom = nav instanceof HTMLElement ? nav.getBoundingClientRect().bottom : 0;
+      const nextTop = window.scrollY + contactSection.getBoundingClientRect().top - navBottom;
+
+      if (Math.abs(nextTop - window.scrollY) < 2) return;
+
+      window.scrollTo({
+        top: Math.max(Math.round(nextTop), 0),
+        behavior: 'auto',
+      });
+    };
+
+    const scheduleContactAlignment = () => {
+      const runAlignment = () => {
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            alignContactSection();
+          });
+        });
+      };
+
+      runAlignment();
+      window.setTimeout(runAlignment, 120);
+      window.setTimeout(runAlignment, 360);
+
+      if ('fonts' in document) {
+        void document.fonts.ready.then(runAlignment).catch(() => undefined);
+      }
+    };
+
+    const loadForContactHash = () => {
+      if (window.location.hash !== '#contacto') return;
+      void loadContactSection().then(() => {
+        scheduleContactAlignment();
+      });
+    };
+
+    loadForContactHash();
+    window.addEventListener('hashchange', loadForContactHash);
+
+    if (!('IntersectionObserver' in window)) {
+      void loadContactSection();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        void loadContactSection();
+      },
+      { rootMargin: '1200px 0px' },
+    );
+
+    const warmUp = () => {
+      observer.disconnect();
+      void loadContactSection();
+    };
+
+    observer.observe(contactSection);
+    contactSection.addEventListener('pointerdown', warmUp, { once: true, passive: true });
+    contactSection.addEventListener('focusin', warmUp, { once: true });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const link = target.closest('a[href]');
+      if (!(link instanceof HTMLAnchorElement)) return;
+
+      const destination = new URL(link.href, window.location.href);
+      if (destination.origin !== window.location.origin) return;
+      if (destination.pathname !== window.location.pathname) return;
+      if (destination.search !== window.location.search) return;
+      if (destination.hash !== '#contacto') return;
+
+      void loadContactSection().then(() => {
+        scheduleContactAlignment();
+      });
+    });
+
+    if ('requestIdleCallback' in globalThis) {
+      globalThis.requestIdleCallback(
+        () => {
+          observer.disconnect();
+          void loadContactSection();
+        },
+        { timeout: 4500 },
+      );
+    } else {
+      globalThis.setTimeout(() => {
+        observer.disconnect();
+        void loadContactSection();
+      }, 4500);
+    }
+  })();
+</script>

@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+
+import Section from './Section.astro';
+import type { AboutContent } from '../data/home';
+
+interface Props {
+  content: AboutContent;
+}
+
+const { content } = Astro.props as Props;
+const bodyCopyClass = 'max-w-[60ch] text-pretty text-base leading-[1.7] text-gray-600 md:text-[1.0625rem]';
+---
+
+<Section class="bg-white section-shell--compact" id="sobre-mi">
+  <div
+    class="grid items-start gap-y-6 md:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)] md:gap-x-12 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)] lg:gap-x-16"
+  >
+    <div class="max-w-2xl">
+      <span class="text-[var(--color-cool-accent-dark)] font-bold tracking-widest uppercase text-sm">
+        {content.eyebrow}
+      </span>
+      <h2 class="font-serif text-3xl md:text-4xl font-bold mt-2 text-gray-800">{content.title}</h2>
+    </div>
+
+    <div class="max-w-2xl">
+      <p class={bodyCopyClass}>{content.intro}</p>
+    </div>
+
+    <div class="md:col-start-2 md:row-start-1 md:row-span-5 md:self-center">
+      <div class="relative w-[72vw] max-w-[18.5rem] mx-auto md:w-full md:max-w-sm md:ml-auto md:mr-0">
+        <div class="rounded-2xl overflow-hidden border-[6px] border-white shadow-xl relative z-10">
+          <Image
+            src={content.image}
+            alt={content.imageAlt}
+            class="object-cover w-full h-auto aspect-[3/4] hover:scale-105 transition duration-700"
+            loading="lazy"
+            quality={78}
+            widths={[360, 560, 780]}
+            sizes="(max-width: 768px) 72vw, 40vw"
+          />
+        </div>
+        <div class="absolute inset-0 bg-[var(--color-serene-blue)]/20 rounded-2xl -z-10"></div>
+      </div>
+    </div>
+
+    <div class="max-w-2xl">
+      <p class={bodyCopyClass}>{content.details}</p>
+    </div>
+
+    <div class="grid gap-4 max-w-2xl">
+      {
+        content.highlights.map(({ title, desc }) => (
+          <div class="flex gap-3">
+            <div class="w-10 h-10 bg-[var(--color-cool-bg)] rounded-full flex items-center justify-center text-[var(--color-serene-blue)] font-bold shadow-sm shrink-0">
+              ✓
+            </div>
+            <div>
+              <p class="font-bold text-gray-800">{title}</p>
+              <p class="text-gray-600 text-sm">{desc}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</Section>

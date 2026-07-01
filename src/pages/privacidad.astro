@@ -1,0 +1,33 @@
+---
+import { PRIVACY_POLICY } from '../data/legal';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../utils/constants';
+import { buildBreadcrumbSchema } from '../utils/seo';
+
+const schemaJson = buildBreadcrumbSchema([
+  { name: 'Inicio', href: '/' },
+  { name: 'Política de Privacidad', href: '/privacidad/' },
+]);
+---
+
+<BaseLayout
+  title={`Política de Privacidad | ${SITE.shortName}`}
+  description="Política de privacidad y tratamiento de datos del sitio del Consultorio de Psicología."
+  schemaJson={schemaJson}
+  noIndex={true}
+>
+  <main id="main" class="min-h-screen bg-[var(--color-cool-bg)] py-20 px-4">
+    <article class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-10">
+      <h1 class="font-serif text-3xl font-bold text-gray-900 mb-6">{PRIVACY_POLICY.title}</h1>
+      <div class="space-y-4 text-gray-600">
+        {PRIVACY_POLICY.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      <a
+        href="/#contacto"
+        class="inline-flex mt-4 font-bold text-[var(--color-serene-blue)] hover:text-[var(--color-serene-dark)]"
+      >
+        {PRIVACY_POLICY.backLinkLabel}
+      </a>
+    </article>
+  </main>
+</BaseLayout>

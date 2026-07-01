@@ -1,0 +1,64 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "appointment-reminders-whatsapp-reminders",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-03-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "REMINDER_AUTOMATION_ENABLED": "false",
+    "REMINDER_RETENTION_ENABLED": "false",
+    "WHATSAPP_PROVIDER": "ycloud",
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true,
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true,
+    },
+  },
+  "triggers": {
+    "crons": ["0 13 * * *", "*/15 * * * *", "30 12 * * *"],
+  },
+  "queues": {
+    "producers": [
+      {
+        "binding": "REMINDER_QUEUE",
+        "queue": "appointment-reminders-whatsapp-reminders",
+      },
+    ],
+    "consumers": [
+      {
+        "queue": "appointment-reminders-whatsapp-reminders",
+        "max_batch_size": 1,
+        "max_batch_timeout": 5,
+        "max_retries": 0,
+        "max_concurrency": 1,
+        "dead_letter_queue": "appointment-reminders-whatsapp-reminders-dlq",
+      },
+      {
+        "queue": "appointment-reminders-whatsapp-reminders-dlq",
+        "max_batch_size": 1,
+        "max_batch_timeout": 5,
+        "max_retries": 10,
+        "retry_delay": 300,
+        "max_concurrency": 1,
+      },
+    ],
+  },
+  "d1_databases": [
+    {
+      "binding": "REMINDERS_DB",
+      "database_name": "appointment-reminders-whatsapp-reminders-production",
+      "database_id": "<your-d1-database-id>",
+      "migrations_dir": "migrations",
+    },
+  ],
+}

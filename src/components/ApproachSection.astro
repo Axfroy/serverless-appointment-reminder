@@ -1,0 +1,122 @@
+---
+import Section from './Section.astro';
+import type { ApproachPillar, ApproachStep } from '../data/home';
+
+interface Props {
+  pillars: readonly ApproachPillar[];
+  steps: readonly ApproachStep[];
+}
+
+const { pillars, steps } = Astro.props as Props;
+
+const pillarColorClass: Record<ApproachPillar['color'], string> = {
+  serene: 'text-[var(--color-serene-blue)]',
+  accent: 'text-[var(--color-cool-accent-dark)]',
+  info: 'text-[var(--color-serene-dark)]',
+};
+
+const stepToneClass: Record<ApproachStep['tone'], string> = {
+  serene: 'bg-[var(--color-serene-blue)]',
+  accent: 'bg-[var(--color-cool-accent-dark)]',
+};
+---
+
+<Section class="bg-[var(--color-cool-bg)] section-shell--compact" id="enfoque">
+  <div class="text-center mb-10 md:mb-16">
+    <p class="text-[var(--color-cool-accent-dark)] font-bold tracking-widest uppercase text-sm">Enfoque TCC</p>
+    <h2 class="mt-2 font-serif text-3xl md:text-4xl font-bold text-gray-800 mb-4">¿Por qué elegir este enfoque?</h2>
+    <p class="max-w-2xl mx-auto text-gray-600">
+      La Terapia Cognitivo Conductual (TCC) no es abstracta. Es una forma de trabajar estructurada, colaborativa y con
+      objetivos claros para mejorar el bienestar de tu hijo.
+    </p>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-7 md:gap-8 mb-12 md:mb-20">
+    {
+      pillars.map(({ num, color, title, desc }) => (
+        <div class="relative bg-[var(--color-serene-blue)]/5 p-5 pt-8 md:p-8 md:pt-10 rounded-2xl border border-gray-100 transition hover:-translate-y-1 duration-300">
+          <div
+            class={`absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-white rounded-full flex items-center justify-center ${pillarColorClass[color]} shadow-sm font-bold text-xl`}
+          >
+            {num}
+          </div>
+          <h3 class="font-serif text-lg md:text-xl font-bold text-gray-800 px-4 py-2 text-center">{title}</h3>
+          <p class="text-gray-600 text-sm leading-6 text-center">{desc}</p>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="md:pt-12">
+    <div class="text-center mb-8 md:mb-10">
+      <h3 class="font-serif text-2xl font-bold text-gray-800">¿Cómo trabajaremos? El proceso paso a paso</h3>
+    </div>
+
+    <ol class="md:hidden space-y-3">
+      {
+        steps.map(({ label, tone, title, desc }) => (
+          <li class="rounded-2xl border border-gray-100 bg-white shadow-sm p-4">
+            <div class="flex items-start gap-3 mb-2">
+              <span
+                class={`inline-flex min-w-20 items-center justify-center text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide ${stepToneClass[tone]}`}
+              >
+                {label}
+              </span>
+              <h4 class="font-bold text-gray-800 text-left leading-snug">{title}</h4>
+            </div>
+            <p class="text-gray-600 text-sm leading-6">{desc}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="hidden md:grid md:grid-cols-4 gap-6 text-center md:text-left relative">
+      <div class="hidden md:block absolute top-6 left-0 w-full h-0.5 bg-gray-200 -z-10"></div>
+
+      {
+        steps.map(({ label, tone, title, desc }) => (
+          <div class="relative bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <span
+              class={`absolute -top-4 left-1/2 md:left-6 transform -translate-x-1/2 md:translate-x-0 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide ${stepToneClass[tone]}`}
+            >
+              {label}
+            </span>
+            <h4 class="font-bold text-gray-800 mt-2 mb-2">{title}</h4>
+            <p class="text-gray-600 text-sm">{desc}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-8 md:mt-10 text-center">
+      <p class="text-gray-500 text-sm mb-4 italic">¿Creés que este es el camino adecuado para tu hijo?</p>
+      <a
+        id="approachPrimaryCta"
+        class="inline-flex items-center text-[var(--color-serene-blue)] font-bold hover:text-[var(--color-serene-dark)] transition group border-b-2 border-transparent hover:border-[var(--color-serene-blue)] pb-0.5"
+        href="#contacto"
+      >
+        Solicitá una primera entrevista presencial
+        <svg
+          class="h-4 w-4 ml-1 transform group-hover:translate-x-1 transition"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+</Section>
+
+<script>
+  import { trackCtaClick } from '../utils/gtag';
+
+  const cta = document.getElementById('approachPrimaryCta');
+  if (cta instanceof HTMLAnchorElement && cta.dataset.trackingBound !== 'true') {
+    cta.dataset.trackingBound = 'true';
+    cta.addEventListener('click', () => {
+      trackCtaClick('approach_section', undefined, cta.href);
+    });
+  }
+</script>

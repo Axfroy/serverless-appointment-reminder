@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Imagen no disponible">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dbe8f0" />
+      <stop offset="100%" stop-color="#b8d3e3" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)" />
+  <g fill="#446175" font-family="Lato, Arial, sans-serif" text-anchor="middle">
+    <text x="600" y="390" font-size="48" font-weight="700">Imagen no disponible</text>
+    <text x="600" y="435" font-size="24">Reemplace este recurso desde src/assets/images</text>
+  </g>
+</svg>

@@ -1,0 +1,71 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { SITE } from '../utils/constants';
+
+interface Props {
+  active: 'appointments' | 'home' | 'intake';
+  description: string;
+  title: string;
+}
+
+const { active, description, title } = Astro.props;
+const navigation = [
+  { href: '/admin/', key: 'home', label: 'Inicio', mobileLabel: 'Inicio' },
+  { href: '/admin/turnos/', key: 'appointments', label: 'Turnos', mobileLabel: 'Turnos' },
+  { href: '/admin/admisiones/', key: 'intake', label: 'Admisiones', mobileLabel: 'Admis.' },
+] as const;
+---
+
+<BaseLayout
+  title={`${title} | ${SITE.shortName}`}
+  description={description}
+  noIndex={true}
+  enableTracking={false}
+  privatePage={true}
+  showFooter={false}
+>
+  <div class="min-h-screen bg-[#f2f6f3] text-[var(--color-deep-text)]">
+    <header class="sticky top-0 z-40 border-b border-[#d8e2dc] bg-[#f2f6f3]/95 backdrop-blur-md">
+      <div class="mx-auto flex max-w-[92rem] items-center gap-4 px-4 py-3 md:px-8">
+        <a class="group min-w-0 flex-1" href="/admin/" aria-label="Ir al inicio del panel">
+          <span class="block text-[0.65rem] font-bold uppercase tracking-[0.24em] text-[#668073]">Mesa privada</span>
+          <span class="mt-0.5 hidden truncate font-serif text-lg font-bold text-[#28483e] sm:block md:text-xl">
+            Consultorio de Psicología
+          </span>
+        </a>
+
+        <nav
+          class="ml-auto flex shrink-0 items-center gap-1 rounded-full border border-[#d6e0da] bg-[#e8efeb] p-1"
+          aria-label="Panel"
+        >
+          {
+            navigation.map((item) => (
+              <a
+                class:list={[
+                  'rounded-full px-3 py-2 text-xs font-bold transition md:px-4 md:text-sm',
+                  active === item.key
+                    ? 'bg-[#315f52] text-[#f5faf7] shadow-sm'
+                    : 'text-[#587067] hover:bg-[#dce7e1] hover:text-[#28483e]',
+                ]}
+                href={item.href}
+                aria-current={active === item.key ? 'page' : undefined}
+              >
+                <span class="sm:hidden">{item.mobileLabel}</span>
+                <span class="hidden sm:inline">{item.label}</span>
+              </a>
+            ))
+          }
+        </nav>
+
+        <a
+          class="hidden rounded-full px-3 py-2 text-sm font-bold text-[#587067] transition hover:bg-[#e2ebe6] hover:text-[#28483e] sm:inline-flex"
+          href="/"
+        >
+          Sitio público
+        </a>
+      </div>
+    </header>
+
+    <slot />
+  </div>
+</BaseLayout>

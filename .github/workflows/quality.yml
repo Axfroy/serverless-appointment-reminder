@@ -1,0 +1,123 @@
+name: Quality gates
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Plan quality scope
+    runs-on: ubuntu-latest
+    outputs:
+      admin: ${{ steps.plan.outputs.admin }}
+      docs_only: ${{ steps.plan.outputs.docs_only }}
+      email: ${{ steps.plan.outputs.email }}
+      full: ${{ steps.plan.outputs.full }}
+      reminders: ${{ steps.plan.outputs.reminders }}
+      site: ${{ steps.plan.outputs.site }}
+      worker: ${{ steps.plan.outputs.worker }}
+    steps:
+      - name: Checkout repository history
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - id: plan
+        name: Classify changed paths
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/quality-changes.mjs "$BASE_SHA" "$HEAD_SHA"
+
+  validate:
+    name: Validate application and Worker
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PUBLIC_SITE_URL: https://example.test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@0e279bb959325dab635dd2c09392533439d90093 # v6.0.8
+
+      - name: Set up Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 22.x
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify fail-closed operations contracts
+        run: pnpm preflight
+
+      - name: Audit high-severity dependency vulnerabilities
+        run: pnpm audit:high
+
+      - name: Check types, lint, and formatting
+        run: pnpm check
+
+      - name: Run all unit tests
+        if: needs.changes.outputs.full == 'true'
+        run: pnpm test:unit
+
+      - name: Run site unit tests
+        if: needs.changes.outputs.full != 'true' && needs.changes.outputs.site == 'true'
+        run: pnpm test:unit:site
+
+      - name: Run reminders unit tests
+        if: needs.changes.outputs.full != 'true' && needs.changes.outputs.reminders == 'true'
+        run: pnpm test:unit:reminders
+
+      - name: Run reminder integration tests
+        if: needs.changes.outputs.full == 'true' || needs.changes.outputs.reminders == 'true'
+        run: pnpm test:integration
+
+      - name: Install Playwright Chromium
+        if: needs.changes.outputs.full == 'true' || needs.changes.outputs.site == 'true' || needs.changes.outputs.admin == 'true'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run all end-to-end tests
+        if: needs.changes.outputs.full == 'true'
+        run: pnpm test:e2e
+
+      - name: Run site end-to-end tests
+        if: needs.changes.outputs.full != 'true' && needs.changes.outputs.site == 'true'
+        run: pnpm test:e2e:site
+
+      - name: Run admin end-to-end tests
+        if: needs.changes.outputs.full != 'true' && needs.changes.outputs.admin == 'true'
+        run: pnpm test:e2e:admin
+
+      - name: Build production site
+        if: needs.changes.outputs.full == 'true' || needs.changes.outputs.site == 'true'
+        run: pnpm build
+
+      - name: Validate all Worker bundles
+        if: needs.changes.outputs.full == 'true'
+        run: pnpm check:worker
+
+      - name: Validate reminders Worker bundle
+        if: needs.changes.outputs.full != 'true' && needs.changes.outputs.reminders == 'true'
+        run: pnpm check:reminders-worker
+
+      - name: Validate email Worker bundle
+        if: needs.changes.outputs.full != 'true' && needs.changes.outputs.email == 'true'
+        run: pnpm check:email-worker

@@ -1,0 +1,163 @@
+---
+import { Image } from 'astro:assets';
+
+import Section from './Section.astro';
+import type { CtaVariantCopy, HeroContent } from '../data/home';
+import type { CtaVariant } from '../utils/types';
+
+interface Props {
+  content: HeroContent;
+  ctaVariants: Record<CtaVariant, CtaVariantCopy>;
+}
+
+const { content, ctaVariants } = Astro.props as Props;
+const defaultCopy = ctaVariants[content.defaultVariant];
+const ctaVariantsJson = JSON.stringify(ctaVariants);
+const mobileTitleStart = content.mobileTitleStart ?? content.titleStart;
+const mobileTitleHighlight = content.mobileTitleHighlight ?? content.titleHighlight;
+const mobileDescription = content.mobileDescription ?? content.description;
+---
+
+<Section
+  class="section-shell--none relative flex h-screen min-h-[620px] w-full items-center overflow-hidden md:min-h-[700px]"
+  id="inicio"
+  data-default-cta={content.defaultVariant}
+  data-scroll-target="self"
+>
+  <Image
+    src={content.image}
+    alt={content.imageAlt}
+    class="absolute inset-0 h-full w-full object-cover"
+    quality={80}
+    loading="eager"
+    fetchpriority="high"
+    widths={[768, 1280, 1920]}
+    sizes="100vw"
+  />
+
+  <div
+    class="absolute inset-0 bg-gradient-to-r from-[var(--color-cool-bg)]/95 via-[var(--color-cool-bg)]/92 to-[var(--color-cool-bg)]/35 md:from-[var(--color-cool-bg)] md:via-[var(--color-cool-bg)]/90 md:to-transparent/10"
+  >
+  </div>
+
+  <div class="relative z-10 w-full py-8 md:py-0">
+    <div class="w-full md:w-2/3 lg:w-1/2">
+      <h1
+        class="font-serif text-[clamp(2.25rem,8.8vw,2.7rem)] md:text-6xl font-bold leading-[1.1] md:leading-tight mb-4 md:mb-6 text-gray-900 text-balance max-w-[16ch] md:max-w-none"
+      >
+        <span class="md:hidden">
+          {mobileTitleStart}
+          {' '}
+          <span class="text-[var(--color-serene-blue)]">{mobileTitleHighlight}</span>
+        </span>
+        <span class="hidden md:inline">
+          {content.titleStart}
+          {' '}
+          <span class="text-[var(--color-serene-blue)]">{content.titleHighlight}</span>
+        </span>
+      </h1>
+
+      <p
+        class="text-base md:text-lg text-gray-700 mb-6 md:mb-8 leading-relaxed font-medium max-w-[32ch] md:max-w-[42ch]"
+      >
+        <span class="md:hidden">{mobileDescription}</span>
+        <span class="hidden md:inline">{content.description}</span>
+      </p>
+
+      <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4">
+        <a
+          id="heroPrimaryCta"
+          class="cta-primary-button w-full sm:w-auto px-8 py-4 rounded-full text-center text-base md:text-lg text-white font-bold"
+          href={content.primaryHref}
+        >
+          {defaultCopy.primary}
+        </a>
+        <a
+          id="heroSecondaryCta"
+          class="sm:hidden text-center text-sm font-semibold text-gray-700 underline underline-offset-4"
+          href={content.secondaryHref}
+        >
+          {content.secondaryLabel}
+        </a>
+        <a
+          id="heroSecondaryCtaDesktop"
+          class="hidden sm:inline-flex px-8 py-4 rounded-full text-center bg-white/72 backdrop-blur-sm text-gray-700 border border-gray-200 font-semibold hover:bg-white transition shadow-sm"
+          href={content.secondaryHref}
+        >
+          {content.secondaryLabel}
+        </a>
+      </div>
+
+      <!-- <p id="heroCtaNote" class="mt-3 text-sm text-gray-600 font-medium">
+        {defaultCopy.note}
+      </p> -->
+    </div>
+  </div>
+
+  <script id="ctaVariantsData" type="application/json" set:html={ctaVariantsJson} is:inline />
+</Section>
+
+<script>
+  import { trackCtaClick, trackCtaVariantExposure } from '../utils/gtag';
+
+  (() => {
+    const heroSection = document.getElementById('inicio');
+    const defaultVariant = heroSection?.getAttribute('data-default-cta') ?? 'a';
+    const ctaDataNode = document.getElementById('ctaVariantsData');
+    if (!ctaDataNode?.textContent) return;
+
+    const variants = JSON.parse(ctaDataNode.textContent) as Record<'a' | 'b' | 'c', { primary: string; note: string }>;
+    type VariantKey = keyof typeof variants;
+    const isVariantKey = (value: string): value is VariantKey => value in variants;
+
+    const pickVariant = (): VariantKey => {
+      const params = new URLSearchParams(window.location.search);
+      const forced = params.get('cta')?.toLowerCase();
+      if (forced && isVariantKey(forced)) return forced;
+
+      try {
+        const stored = localStorage.getItem('hero_cta_variant');
+        if (stored && isVariantKey(stored)) return stored;
+        const keys = Object.keys(variants) as VariantKey[];
+        const chosen = keys[Math.floor(Math.random() * keys.length)];
+        localStorage.setItem('hero_cta_variant', chosen);
+        return chosen;
+      } catch {
+        return isVariantKey(defaultVariant) ? defaultVariant : 'a';
+      }
+    };
+
+    const variant = pickVariant();
+    document.documentElement.setAttribute('data-cta-variant', variant);
+
+    const primaryCta = document.getElementById('heroPrimaryCta');
+    const mobileSecondaryCta = document.getElementById('heroSecondaryCta');
+    const desktopSecondaryCta = document.getElementById('heroSecondaryCtaDesktop');
+    const ctaNote = document.getElementById('heroCtaNote');
+    const ctaField = document.getElementById('ctaVariantField');
+
+    if (primaryCta instanceof HTMLAnchorElement) {
+      primaryCta.textContent = variants[variant].primary;
+      primaryCta.addEventListener('click', () => {
+        trackCtaClick('hero_primary', variant, primaryCta.href);
+      });
+    }
+
+    if (mobileSecondaryCta instanceof HTMLAnchorElement) {
+      mobileSecondaryCta.addEventListener('click', () => {
+        trackCtaClick('hero_secondary_mobile', variant, mobileSecondaryCta.href);
+      });
+    }
+
+    if (desktopSecondaryCta instanceof HTMLAnchorElement) {
+      desktopSecondaryCta.addEventListener('click', () => {
+        trackCtaClick('hero_secondary_desktop', variant, desktopSecondaryCta.href);
+      });
+    }
+
+    if (ctaNote) ctaNote.textContent = variants[variant].note;
+    if (ctaField instanceof HTMLInputElement) ctaField.value = variant;
+
+    trackCtaVariantExposure(variant, 'hero_primary');
+  })();
+</script>

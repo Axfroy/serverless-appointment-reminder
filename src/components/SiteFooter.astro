@@ -1,0 +1,297 @@
+---
+import {
+  FOOTER_CONTACT_CHANNELS,
+  FOOTER_LABELS,
+  FOOTER_LEGAL_LINKS,
+  FOOTER_NAV,
+  FOOTER_SOCIAL_PLATFORMS,
+} from '../data/footer';
+import { SITE, SOCIAL_PROFILES } from '../utils/constants';
+import { contactIconByKey, footerMetaIcons, socialIconByKey } from './icons/footerIconRegistry';
+
+// Clases utilitarias del footer
+const socialIconLinkClass =
+  'inline-flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-[var(--color-cool-bg)] text-gray-500 transition hover:text-[var(--color-serene-blue)] hover:border-[var(--color-serene-blue)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-serene-blue)] focus-visible:ring-offset-2';
+const footerNavLinkClass =
+  'text-gray-700 hover:text-[var(--color-serene-blue)] transition text-lg md:text-xl leading-none font-serif';
+const legalLinkClass = 'text-gray-600 hover:text-[var(--color-serene-blue)] transition';
+const infoItemClass = 'flex items-start gap-3 min-w-0';
+const infoIconWrapperClass =
+  'h-12 w-12 rounded-full bg-white border border-gray-200 text-[var(--color-serene-blue)] grid place-items-center shrink-0';
+const contactHeadingClass = 'text-xs uppercase tracking-[0.24em] font-bold text-gray-500';
+const contactLabelClass = 'text-2xl font-serif text-gray-900 leading-none';
+const contactValueClass = 'mt-2 inline-flex text-gray-700 hover:text-[var(--color-serene-blue)] transition';
+const introTitleClass = 'font-serif text-3xl md:text-4xl text-gray-900 leading-none';
+const introSubtitleClass = 'mt-3 text-gray-600 text-sm md:text-base';
+const isHomePage = Astro.url.pathname === '/';
+const resolveSectionHref = (href: string) => (href.startsWith('#') && !isHomePage ? `/${href}` : href);
+
+// Enlaces derivados (WhatsApp / teléfono)
+const whatsappHref = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(SITE.whatsappPrefill)}`;
+const phoneHref = `tel:${SITE.phone.replace(/[^+\d]/g, '')}`;
+
+// Dirección separada en nombre y ubicación
+const [officeName = SITE.address, ...restAddress] = SITE.address.split(',').map((item) => item.trim());
+const officeLocation = restAddress.join(', ');
+
+// Mapa de URLs sociales disponibles
+const socialHrefByKey = new Map(SOCIAL_PROFILES.map((profile) => [profile.key, profile.href] as const));
+
+// Lista social con href + icono por plataforma
+const socialLinks = FOOTER_SOCIAL_PLATFORMS.map((platform) => {
+  const href = socialHrefByKey.get(platform.key);
+
+  if (!href) return null;
+
+  return {
+    ...platform,
+    href,
+    Icon: socialIconByKey[platform.key],
+  };
+}).filter((platform): platform is NonNullable<typeof platform> => Boolean(platform));
+
+// Canales de contacto con href, valor e icono
+const contactLinks = FOOTER_CONTACT_CHANNELS.map((channel) =>
+  channel.key === 'phone'
+    ? {
+        ...channel,
+        href: phoneHref,
+        value: SITE.phone,
+        itemProp: 'telephone' as const,
+        Icon: contactIconByKey.phone,
+      }
+    : {
+        ...channel,
+        href: `mailto:${SITE.email}`,
+        value: SITE.email,
+        itemProp: 'email' as const,
+        Icon: contactIconByKey.email,
+      },
+);
+---
+
+<!-- CTA flotante de WhatsApp -->
+<a
+  id="floatingWhatsappLink"
+  aria-label={FOOTER_LABELS.floatingWhatsappAria}
+  class="fixed bottom-5 right-5 z-[90] inline-flex items-center gap-3 rounded-full bg-[#25D366] text-white px-4 py-3 shadow-lg hover:shadow-xl transition"
+  href={whatsappHref}
+  rel="noopener noreferrer"
+  target="_blank"
+>
+  <span class="relative block w-10 h-10 rounded-full">
+    <footerMetaIcons.floatingWhatsapp class="absolute left-1/2 top-1/2 w-8 h-8 -translate-x-1/2 -translate-y-1/2" />
+  </span>
+</a>
+
+<!-- Footer principal -->
+<footer class="bg-[var(--color-cool-bg)] border-t border-gray-200 pt-10 md:pt-12">
+  <div class="section-inner">
+    <!-- Intro (nombre + propuesta) -->
+    <section
+      aria-labelledby="footer-intro-title"
+      class="pb-8 text-center border-b border-gray-200"
+      itemscope
+      itemtype="https://schema.org/Person"
+    >
+      <h2 id="footer-intro-title" class={introTitleClass} itemprop="name">{FOOTER_LABELS.introTitle}</h2>
+      <p class={introSubtitleClass} itemprop="description">{FOOTER_LABELS.introSubtitle}</p>
+    </section>
+
+    <!-- Bloque medio: contacto/consultorio + mapa -->
+    <section
+      aria-labelledby="footer-office-title"
+      class="grid gap-8 py-8 pb-10 lg:grid-cols-[1fr_1.35fr] lg:gap-10 border-b border-gray-200"
+    >
+      <div class="min-w-0 pb-2 lg:pb-0">
+        <!-- Contacto directo -->
+        <section aria-labelledby="footer-contact-title">
+          <h2 id="footer-contact-title" class={contactHeadingClass}>{FOOTER_LABELS.contactHeading}</h2>
+          <address
+            class="not-italic mt-4 space-y-4"
+            itemprop="contactPoint"
+            itemscope
+            itemtype="https://schema.org/ContactPoint"
+          >
+            {
+              contactLinks.map((link) => (
+                <div class={infoItemClass}>
+                  <span class={infoIconWrapperClass}>
+                    <link.Icon class="h-5 w-5" />
+                  </span>
+                  <div class="min-w-0">
+                    <p class={contactLabelClass}>{link.label}</p>
+                    <a
+                      class={contactValueClass}
+                      href={link.href}
+                      itemprop={link.itemProp}
+                      data-contact-channel={link.key === 'phone' ? 'phone' : 'email'}
+                      data-contact-location="footer_contact"
+                    >
+                      {link.value}
+                    </a>
+                  </div>
+                </div>
+              ))
+            }
+          </address>
+        </section>
+
+        <!-- Datos del consultorio (ubicación y horario) -->
+        <div class="mt-7 border-t border-gray-200 pt-6">
+          <h2 id="footer-office-title" class="text-xs uppercase tracking-[0.24em] font-bold text-gray-500">
+            {FOOTER_LABELS.officeHeading}
+          </h2>
+
+          <ul class="mt-5 space-y-4">
+            <li class={infoItemClass}>
+              <span class={infoIconWrapperClass}>
+                <footerMetaIcons.mapPin class="h-5 w-5" />
+              </span>
+              <div class="min-w-0">
+                <p class="text-2xl font-serif text-gray-900 leading-none">{officeName}</p>
+                <p class="text-gray-600 mt-2 break-words">{officeLocation}</p>
+              </div>
+            </li>
+
+            <li class={infoItemClass}>
+              <span class={infoIconWrapperClass}>
+                <footerMetaIcons.clock class="h-5 w-5" />
+              </span>
+              <div class="min-w-0">
+                <p class="text-2xl font-serif text-gray-900 leading-none">{FOOTER_LABELS.scheduleDays}</p>
+                <p class="text-gray-600 mt-2">{FOOTER_LABELS.scheduleHeading}: {FOOTER_LABELS.scheduleHours}</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Mapa embebido -->
+      <div class="rounded-2xl overflow-hidden border border-gray-200 bg-white min-h-[260px] md:min-h-[320px] relative">
+        <iframe
+          src={SITE.mapEmbedUrl}
+          title={FOOTER_LABELS.mapTitle}
+          class="h-full w-full border-0"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen></iframe>
+      </div>
+      <div class="lg:col-start-2">
+        <a
+          id="footerMapLink"
+          class="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-serene-blue)] hover:text-[var(--color-serene-dark)]"
+          href={SITE.mapPlaceUrl}
+          data-contact-channel="map"
+          data-contact-location="footer_map"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          Abrir ubicación en Google Maps
+        </a>
+      </div>
+    </section>
+
+    <!-- Navegación principal + redes sociales -->
+    <section class="border-b border-gray-200 py-6">
+      <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+        <nav aria-label={FOOTER_LABELS.footerNavAria}>
+          <ul
+            class="flex flex-nowrap justify-center md:justify-start items-center gap-x-4 md:gap-x-8 whitespace-nowrap overflow-x-auto"
+          >
+            {
+              FOOTER_NAV.map((item) => (
+                <li>
+                  <a class={footerNavLinkClass} href={resolveSectionHref(item.href)}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="flex justify-center md:ml-auto md:justify-end">
+          <ul class="flex items-center gap-3">
+            {
+              socialLinks.map((platform) => (
+                <li>
+                  <a
+                    aria-label={platform.ariaLabel}
+                    class={socialIconLinkClass}
+                    href={platform.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-contact-channel="social"
+                    data-contact-location="footer_social"
+                    data-social-network={platform.key}
+                  >
+                    <span class="sr-only">{platform.label}</span>
+                    <platform.Icon class="h-7 w-7" />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Enlaces legales + copyright -->
+    <div class="py-7 flex flex-col gap-4 md:flex-row md:items-center md:justify-between text-sm">
+      <nav aria-label={FOOTER_LABELS.legalNavAria}>
+        <ul class="flex flex-wrap items-center gap-x-8 gap-y-2">
+          {
+            FOOTER_LEGAL_LINKS.map((item) => (
+              <li>
+                <a class={legalLinkClass} href={item.href}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <p class="text-gray-500">&copy; {new Date().getFullYear()} {SITE.name}. {FOOTER_LABELS.copyrightSuffix}</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { trackContactClick } from '../utils/gtag';
+
+  type FooterWindow = Window &
+    typeof globalThis & {
+      __footerTrackingBound?: boolean;
+    };
+
+  const appWindow = window as FooterWindow;
+
+  if (!appWindow.__footerTrackingBound) {
+    const floatingWhatsappLink = document.getElementById('floatingWhatsappLink');
+    if (floatingWhatsappLink instanceof HTMLAnchorElement) {
+      floatingWhatsappLink.addEventListener('click', () => {
+        trackContactClick('whatsapp', 'floating_whatsapp', floatingWhatsappLink.href);
+      });
+    }
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const link = target.closest<HTMLAnchorElement>('a[data-contact-channel]');
+      if (!(link instanceof HTMLAnchorElement)) return;
+
+      const channel = link.dataset.contactChannel;
+      const location = link.dataset.contactLocation ?? 'footer';
+      const socialNetwork = link.dataset.socialNetwork;
+
+      if (channel === 'phone' || channel === 'email' || channel === 'map' || channel === 'social') {
+        trackContactClick(channel, location, link.href, socialNetwork);
+      }
+    });
+
+    appWindow.__footerTrackingBound = true;
+  }
+</script>

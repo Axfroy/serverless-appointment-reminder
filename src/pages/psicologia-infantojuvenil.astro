@@ -1,0 +1,146 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import { NAV_ITEMS } from '../data/home';
+import { SITE } from '../utils/constants';
+import { buildBreadcrumbSchema } from '../utils/seo';
+
+const schemaJson = buildBreadcrumbSchema([
+  { name: 'Inicio', href: '/' },
+  { name: 'Psicología infantojuvenil', href: '/psicologia-infantojuvenil/' },
+]);
+---
+
+<BaseLayout
+  title="Psicóloga infantojuvenil | Atención presencial | Consultorio de Psicología"
+  description="Psicóloga infantojuvenil para niños, adolescentes y familias. Atención presencial con enfoque cognitivo-conductual, orientación a padres y posibilidad de reintegros."
+  schemaJson={schemaJson}
+>
+  <Nav links={NAV_ITEMS} basePath="/" />
+
+  <main id="main" class="bg-[var(--color-cool-bg)] pt-24 md:pt-28">
+    <section class="section-shell bg-white">
+      <div class="section-inner grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)] lg:items-start">
+        <article class="max-w-3xl">
+          <p class="text-sm font-bold uppercase tracking-[0.24em] text-[var(--color-cool-accent)]">
+            Psicología infantojuvenil
+          </p>
+          <h1 class="mt-4 font-serif text-4xl font-bold leading-tight text-[var(--color-deep-text)] md:text-5xl">
+            Atención psicológica presencial para niños, adolescentes y familias
+          </h1>
+          <p class="mt-6 text-base leading-8 text-slate-700 md:text-lg">
+            Si llegaste buscando una psicóloga y necesitás un espacio pensado para infancia y adolescencia, trabajo de
+            forma presencial con un enfoque cognitivo-conductual claro, respetuoso y orientado a objetivos concretos.
+          </p>
+          <p class="mt-4 text-base leading-8 text-slate-700">
+            Acompaño consultas vinculadas con ansiedad, regulación emocional, dificultades escolares, cambios de
+            conducta, momentos de crisis familiares y procesos que necesitan una mirada coordinada entre el consultorio,
+            la familia y, cuando hace falta, la escuela.
+          </p>
+
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a
+              class="inline-flex items-center justify-center rounded-full bg-[var(--color-serene-blue)] px-6 py-3.5 text-base font-bold text-white transition hover:bg-[var(--color-serene-dark)]"
+              href="/#contacto"
+            >
+              Solicitar primera entrevista
+            </a>
+            <a
+              class="inline-flex items-center justify-center rounded-full border border-slate-200 px-6 py-3.5 text-base font-bold text-[var(--color-deep-text)] transition hover:border-[var(--color-serene-blue)] hover:text-[var(--color-serene-dark)]"
+              href="/"
+            >
+              Conocer la página principal
+            </a>
+          </div>
+        </article>
+
+        <aside
+          class="rounded-[2rem] border border-[rgba(77,111,135,0.12)] bg-[var(--color-cool-bg)] p-6 shadow-[0_20px_48px_rgba(31,54,73,0.08)]"
+        >
+          <h2 class="font-serif text-2xl font-bold text-[var(--color-deep-text)]">Atención presencial</h2>
+          <dl class="mt-5 space-y-4 text-sm leading-7 text-slate-700 md:text-base">
+            <div>
+              <dt class="font-bold text-[var(--color-deep-text)]">Ubicación</dt>
+              <dd>{SITE.address}</dd>
+            </div>
+            <div>
+              <dt class="font-bold text-[var(--color-deep-text)]">Horario</dt>
+              <dd>{SITE.hours}</dd>
+            </div>
+            <div>
+              <dt class="font-bold text-[var(--color-deep-text)]">Modalidad</dt>
+              <dd>Atención presencial para niños y adolescentes, con orientación a madres, padres y cuidadores.</dd>
+            </div>
+            <div>
+              <dt class="font-bold text-[var(--color-deep-text)]">Reintegros</dt>
+              <dd>
+                Se entrega factura para gestionar reintegros con obra social o prepaga cuando la cobertura lo permite.
+              </dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section-shell bg-[var(--color-cool-bg)]">
+      <div class="section-inner grid gap-8 lg:grid-cols-2">
+        <article class="rounded-[2rem] bg-white p-7 shadow-[0_18px_42px_rgba(31,54,73,0.06)]">
+          <h2 class="font-serif text-3xl font-bold text-[var(--color-deep-text)]">¿Cuándo conviene consultar?</h2>
+          <ul class="mt-5 space-y-3 text-sm leading-7 text-slate-700 md:text-base">
+            <li>Ansiedad, miedos intensos o dificultades para regular emociones.</li>
+            <li>Cambios de conducta, frustración frecuente o conflictos sostenidos en casa.</li>
+            <li>Dificultades para adaptarse a la escuela o momentos de transición importantes.</li>
+            <li>Necesidad de pautas concretas para acompañar mejor a tu hijo o hija.</li>
+            <li>Consultas vinculadas con integración escolar, CUD o coordinación con otros profesionales.</li>
+          </ul>
+        </article>
+
+        <article class="rounded-[2rem] bg-white p-7 shadow-[0_18px_42px_rgba(31,54,73,0.06)]">
+          <h2 class="font-serif text-3xl font-bold text-[var(--color-deep-text)]">¿Cómo trabajo el proceso?</h2>
+          <p class="mt-5 text-sm leading-7 text-slate-700 md:text-base">
+            La primera entrevista suele ser con madres, padres o adultos responsables. A partir de ahí, organizamos la
+            evaluación y el tratamiento según la edad, el motivo de consulta y los objetivos de trabajo.
+          </p>
+          <p class="mt-4 text-sm leading-7 text-slate-700 md:text-base">
+            El enfoque cognitivo-conductual permite ordenar el proceso, entender qué está pasando y construir
+            herramientas que puedan sostenerse también fuera del consultorio. La idea no es solo hablar sobre el
+            problema, sino generar recursos concretos para la vida cotidiana.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell bg-white">
+      <div class="section-inner max-w-4xl">
+        <div
+          class="rounded-[2rem] border border-[rgba(77,111,135,0.12)] bg-[var(--color-cool-bg)] p-8 text-center shadow-[0_22px_48px_rgba(31,54,73,0.07)]"
+        >
+          <p class="text-sm font-bold uppercase tracking-[0.24em] text-[var(--color-serene-dark)]">Próximo paso</p>
+          <h2 class="mt-3 font-serif text-3xl font-bold text-[var(--color-deep-text)] md:text-4xl">
+            Si necesitás una psicóloga infantojuvenil, podés escribirme desde el formulario
+          </h2>
+          <p class="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-700 md:text-base">
+            Contame brevemente qué te preocupa o qué te gustaría ordenar en una primera entrevista. A partir de ahí
+            vemos disponibilidad, modalidad de trabajo y los próximos pasos.
+          </p>
+          <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            <a
+              class="inline-flex items-center justify-center rounded-full bg-[var(--color-cool-accent)] px-6 py-3.5 text-base font-bold text-white transition hover:bg-[var(--color-cool-accent-dark)]"
+              href="/#contacto"
+            >
+              Ir al formulario de contacto
+            </a>
+            <a
+              class="inline-flex items-center justify-center rounded-full border border-slate-200 px-6 py-3.5 text-base font-bold text-[var(--color-deep-text)] transition hover:border-[var(--color-serene-blue)] hover:text-[var(--color-serene-dark)]"
+              href={SITE.mapPlaceUrl}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Ver ubicación en Google Maps
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

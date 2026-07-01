@@ -1,0 +1,78 @@
+{
+  "name": "appointment-reminders-astro",
+  "type": "module",
+  "version": "0.0.1",
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": ">=22.12.0 <23",
+    "pnpm": ">=10.0.0 <11"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "typecheck": "astro check",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "audit:high": "pnpm audit --audit-level=high",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check",
+    "preflight": "node scripts/operations-preflight.mjs",
+    "preflight:activation": "node scripts/operations-preflight.mjs --profile=activation",
+    "preflight:retention-activation": "node scripts/operations-preflight.mjs --profile=retention-activation",
+    "preflight:publish": "node scripts/operations-preflight.mjs --require-clean",
+    "preflight:publish:activation": "node scripts/operations-preflight.mjs --require-clean --profile=activation",
+    "preflight:publish:retention-activation": "node scripts/operations-preflight.mjs --require-clean --profile=retention-activation",
+    "release:check": "pnpm preflight:publish && pnpm audit:high && pnpm validate",
+    "release:activation": "pnpm preflight:publish:activation && pnpm audit:high && pnpm validate:activation",
+    "release:retention-activation": "pnpm preflight:publish:retention-activation && pnpm audit:high && pnpm validate:retention-activation",
+    "test:unit": "node --experimental-strip-types --test tests/unit/*.test.ts",
+    "test:unit:site": "node --experimental-strip-types --test tests/unit/functions-architecture.test.ts tests/unit/reminder-operational-status.test.ts tests/unit/sitemap.test.ts",
+    "test:unit:reminders": "node --experimental-strip-types --test tests/unit/appointments.test.ts tests/unit/operations-preflight.test.ts tests/unit/reminder-operational-status.test.ts tests/unit/reminders-architecture.test.ts tests/unit/whatsapp-reminders.test.ts tests/unit/worker-deployment.test.ts",
+    "test:integration": "node --experimental-strip-types --experimental-sqlite --test tests/integration/*.test.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:site": "playwright test tests/e2e/smoke.spec.ts tests/e2e/mobile-menu.spec.ts tests/e2e/contact-form.spec.ts tests/e2e/contact-api.spec.ts tests/e2e/gtag.spec.ts",
+    "test:e2e:admin": "playwright test tests/e2e/admin-shell.spec.ts tests/e2e/appointments-api.spec.ts tests/e2e/intake.spec.ts tests/e2e/reminder-status-api.spec.ts",
+    "test:e2e:headed": "playwright test --headed",
+    "check:reminders-worker": "wrangler deploy --dry-run --strict --config workers/whatsapp-reminders/wrangler.jsonc",
+    "check:email-worker": "wrangler deploy --dry-run --strict --config workers/email-service/wrangler.jsonc",
+    "check:worker": "pnpm check:reminders-worker && pnpm check:email-worker",
+    "validate:core": "pnpm check && pnpm test:unit && pnpm test:integration && pnpm test:e2e && pnpm build && pnpm check:worker",
+    "validate": "pnpm preflight && pnpm validate:core",
+    "validate:activation": "pnpm preflight:activation && pnpm validate:core",
+    "validate:retention-activation": "pnpm preflight:retention-activation && pnpm validate:core"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.3",
+    "@cloudflare/pages-plugin-cloudflare-access": "^1.0.5",
+    "@fontsource-variable/playfair-display": "^5.2.8",
+    "@fontsource/lato": "^5.2.7",
+    "@tailwindcss/vite": "^4.3.1",
+    "astro": "^6.4.6",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^4.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "@cloudflare/workers-types": "^4.20260617.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^25.9.3",
+    "eslint": "^10.5.0",
+    "eslint-plugin-astro": "^1.7.0",
+    "jsonc-parser": "3.3.1",
+    "prettier": "^3.8.4",
+    "prettier-plugin-astro": "^0.14.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.61.0",
+    "wrangler": "4.103.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "esbuild": "0.28.1",
+      "ws": "8.21.0",
+      "yaml": "2.8.3"
+    }
+  }
+}

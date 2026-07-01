@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import HeroSection from '../components/HeroSection.astro';
+import AboutSection from '../components/AboutSection.astro';
+import ApproachSection from '../components/ApproachSection.astro';
+import FAQSection from '../components/FAQSection.astro';
+import ContactSection from '../components/ContactSection.astro';
+import { buildSchemaGraph } from '../utils/seo';
+import {
+  ABOUT_CONTENT,
+  APPROACH_PILLARS,
+  APPROACH_STEPS,
+  CTA_VARIANTS,
+  HERO_CONTENT,
+  HOME_FAQS,
+  NAV_ITEMS,
+} from '../data/home';
+
+const schemaJson = buildSchemaGraph();
+---
+
+<BaseLayout schemaJson={schemaJson}>
+  <Nav links={NAV_ITEMS} />
+  <main id="main">
+    <HeroSection content={HERO_CONTENT} ctaVariants={CTA_VARIANTS} />
+    <AboutSection content={ABOUT_CONTENT} />
+    <ApproachSection pillars={APPROACH_PILLARS} steps={APPROACH_STEPS} />
+    <FAQSection faqs={HOME_FAQS} />
+    <ContactSection />
+  </main>
+</BaseLayout>

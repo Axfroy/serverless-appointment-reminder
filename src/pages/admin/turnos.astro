@@ -1,0 +1,278 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  active="appointments"
+  title="Turnos"
+  description="Tablero privado de turnos, recordatorios y respuestas operativas."
+>
+  <main id="main" class="mx-auto max-w-[92rem] px-4 pb-16 pt-8 md:px-8 md:pt-12">
+    <header class="grid gap-8 border-b border-[#d8e2dc] pb-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.55fr)]">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#668073]">Agenda operativa</p>
+        <h1
+          class="mt-3 max-w-3xl font-serif text-[clamp(2.5rem,6vw,5.8rem)] font-semibold leading-[0.98] text-[#28483e]"
+        >
+          Los turnos que necesitan una mirada.
+        </h1>
+        <p class="mt-5 max-w-2xl text-sm leading-7 text-[#60746c] md:text-base">
+          Calendar define la agenda. Este tablero suma entrega del recordatorio y respuestas reconocidas, sin guardar
+          conversaciones ni información clínica.
+        </p>
+      </div>
+
+      <div class="self-end border-l border-[#cbd9d1] pl-5 md:pl-7">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#668073]">Lectura rápida</p>
+        <dl class="mt-4 grid grid-cols-3 gap-4">
+          <div>
+            <dt class="text-xs text-[#6e8179]">Hoy</dt>
+            <dd id="appointmentsTodayCount" class="mt-1 font-serif text-3xl font-bold text-[#28483e]">—</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-[#6e8179]">Confirmados</dt>
+            <dd id="appointmentsConfirmedCount" class="mt-1 font-serif text-3xl font-bold text-[#28483e]">—</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-[#6e8179]">Atención</dt>
+            <dd id="appointmentsAttentionCount" class="mt-1 font-serif text-3xl font-bold text-[#9a513f]">—</dd>
+          </div>
+        </dl>
+        <p id="appointmentsUpdatedAt" class="mt-5 text-xs leading-5 text-[#788a82]" aria-live="polite">
+          Preparando la agenda…
+        </p>
+      </div>
+    </header>
+
+    <p
+      id="appointmentsOperationalAlert"
+      class="mt-6 hidden border-l-2 border-[#b96853] bg-[#f7ece7] px-4 py-3 text-sm font-bold text-[#884332]"
+      role="status"
+    >
+    </p>
+
+    <section
+      id="reminderStatusPanel"
+      class="mt-7 border-y border-[#d8e2dc] bg-[#f7faf8] px-4 py-6 transition-colors md:px-6"
+      aria-labelledby="reminderStatusTitle"
+      data-state="loading"
+    >
+      <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#668073]">Estado de recordatorios</p>
+            <span
+              id="reminderStatusBadge"
+              class="inline-flex w-fit rounded-full bg-[#e5ece8] px-3 py-1.5 text-xs font-bold text-[#60746c]"
+            >
+              Consultando
+            </span>
+          </div>
+          <h2 id="reminderStatusTitle" class="mt-3 font-serif text-2xl font-bold text-[#28483e]">
+            Consultando recordatorios
+          </h2>
+          <p id="reminderStatusSummary" class="mt-2 max-w-2xl text-sm leading-6 text-[#60746c]" aria-live="polite">
+            Consultando el estado de los envíos…
+          </p>
+          <p id="reminderStatusError" class="mt-3 hidden text-sm font-bold leading-6 text-[#884332]" role="alert"></p>
+        </div>
+
+        <button
+          id="refreshReminderStatusButton"
+          class="h-11 w-fit rounded-full border border-[#bdcec5] bg-[#ffffff] px-4 text-xs font-bold text-[#315f52] transition hover:border-[#8eaa9c] hover:bg-[#edf4f0] focus:outline-none focus:ring-2 focus:ring-[#9bb7a8] disabled:cursor-wait disabled:opacity-60"
+          type="button"
+        >
+          Actualizar
+        </button>
+      </div>
+
+      <div id="reminderStatusBody" class="hidden">
+        <dl class="mt-5 grid gap-3 md:grid-cols-3">
+          <div class="min-w-0 border-t border-[#d8e2dc] pt-3">
+            <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Automatización</dt>
+            <dd id="reminderAutomationFact" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+          </div>
+          <div class="min-w-0 border-t border-[#d8e2dc] pt-3">
+            <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Última búsqueda</dt>
+            <dd id="reminderLastRunFact" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+          </div>
+          <div class="min-w-0 border-t border-[#d8e2dc] pt-3">
+            <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Mensajes</dt>
+            <dd id="reminderMessagesFact" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+          </div>
+        </dl>
+
+        <p
+          id="reminderReviewNotice"
+          class="mt-4 hidden rounded-md bg-[#f4e5dd] px-4 py-3 text-sm font-bold leading-6 text-[#8c4636]"
+          role="status"
+        >
+        </p>
+
+        <details id="reminderStatusDetails" class="mt-5 border-t border-[#d8e2dc] pt-4">
+          <summary
+            class="w-fit cursor-pointer rounded-full px-1 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#315f52] outline-none transition hover:text-[#28483e] focus:ring-2 focus:ring-[#9bb7a8]"
+          >
+            Ver detalle operativo
+          </summary>
+
+          <dl class="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Sistema</dt>
+              <dd id="reminderSystemStatus" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Retención</dt>
+              <dd id="reminderRetentionStatus" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Safety hold</dt>
+              <dd id="reminderSafetyHoldStatus" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Panel</dt>
+              <dd id="reminderPanelUpdatedAt" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Última ejecución</dt>
+              <dd id="reminderLastRunAt" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Resultado</dt>
+              <dd id="reminderLastRunResult" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Turnos escaneados</dt>
+              <dd id="reminderScannedAppointments" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Encolados</dt>
+              <dd id="reminderQueuedCount" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Omitidos</dt>
+              <dd id="reminderSkippedCount" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Enviados</dt>
+              <dd id="reminderSentCount" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Pendientes</dt>
+              <dd id="reminderPendingCount" class="mt-1 text-sm font-bold leading-6 text-[#28483e]">—</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Fallidos</dt>
+              <dd id="reminderFailedCount" class="mt-1 text-sm font-bold leading-6 text-[#9a513f]">—</dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Ambiguos</dt>
+              <dd id="reminderAmbiguousCount" class="mt-1 text-sm font-bold leading-6 text-[#9a513f]">—</dd>
+            </div>
+            <div class="min-w-0 sm:col-span-2 lg:col-span-3">
+              <dt class="text-xs font-bold uppercase tracking-[0.14em] text-[#75887f]">Último error</dt>
+              <dd id="reminderLastError" class="mt-1 break-words text-sm font-bold leading-6 text-[#28483e]">—</dd>
+            </div>
+          </dl>
+        </details>
+      </div>
+    </section>
+
+    <section class="mt-7" aria-labelledby="appointmentsListTitle">
+      <div class="flex flex-col gap-4 border-b border-[#d8e2dc] pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 id="appointmentsListTitle" class="font-serif text-2xl font-bold text-[#28483e]">Próximos días</h2>
+          <p class="mt-1 text-sm text-[#6e8179]">
+            Las ausencias y problemas operativos se distinguen sin perder el orden horario.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <label
+            class="flex w-fit items-center gap-2 rounded-full border border-[#d6e0da] bg-[#f7faf8] py-1 pl-3 pr-1 text-xs font-bold text-[#587067]"
+          >
+            Día
+            <select
+              id="appointmentDayFilter"
+              class="rounded-full bg-[#e8efeb] px-3 py-2 font-bold text-[#315f52] outline-none focus:ring-2 focus:ring-[#9bb7a8]"
+            >
+              <option value="all">8 días</option>
+              <option value="today">Hoy</option>
+              <option value="tomorrow">Mañana</option>
+            </select>
+          </label>
+
+          <div
+            id="appointmentFilters"
+            class="flex max-w-full gap-1 overflow-x-auto rounded-full border border-[#d6e0da] bg-[#e8efeb] p-1"
+            aria-label="Filtrar turnos"
+          >
+            <button
+              class="appointment-filter whitespace-nowrap rounded-full bg-[#315f52] px-3 py-2 text-xs font-bold text-[#f5faf7] transition"
+              data-filter="all"
+              type="button"
+              aria-pressed="true"
+            >
+              Todos
+            </button>
+            <button
+              class="appointment-filter whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold text-[#587067] transition hover:bg-[#dce7e1]"
+              data-filter="attention"
+              type="button"
+              aria-pressed="false"
+            >
+              Requieren atención
+            </button>
+            <button
+              class="appointment-filter whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold text-[#587067] transition hover:bg-[#dce7e1]"
+              data-filter="confirmed"
+              type="button"
+              aria-pressed="false"
+            >
+              Confirmados
+            </button>
+            <button
+              class="appointment-filter whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold text-[#587067] transition hover:bg-[#dce7e1]"
+              data-filter="no_response"
+              type="button"
+              aria-pressed="false"
+            >
+              Sin respuesta
+            </button>
+          </div>
+
+          <button
+            id="refreshAppointmentsButton"
+            class="rounded-full border border-[#bdcec5] bg-[#f7faf8] px-4 py-2.5 text-xs font-bold text-[#315f52] transition hover:border-[#8eaa9c] hover:bg-[#edf4f0] disabled:cursor-wait disabled:opacity-60"
+            type="button"
+          >
+            Actualizar
+          </button>
+        </div>
+      </div>
+
+      <p
+        id="appointmentsError"
+        class="mt-6 hidden border-l-2 border-[#b96853] pl-4 text-sm text-[#884332]"
+        role="alert"
+      >
+      </p>
+      <p id="appointmentsLoading" class="py-16 text-center text-sm text-[#6e8179]" aria-live="polite">
+        Consultando Calendar y recordatorios…
+      </p>
+      <div id="appointmentsList" class="mt-2" aria-live="polite"></div>
+      <div id="appointmentsEmpty" class="hidden py-16 text-center">
+        <p class="font-serif text-2xl font-bold text-[#3a5a50]">No hay turnos para mostrar.</p>
+        <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6e8179]">
+          Probá otro filtro o actualizá la agenda. El tablero solo muestra eventos del rango operativo.
+        </p>
+      </div>
+    </section>
+  </main>
+</AdminLayout>
+
+<script>
+  import { initAdminAppointments } from '../../scripts/admin-appointments';
+
+  initAdminAppointments();
+</script>

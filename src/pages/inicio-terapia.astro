@@ -1,0 +1,426 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PRIVACY_POLICY } from '../data/legal';
+import { SITE } from '../utils/constants';
+import { INTAKE_FIELD_LIMITS } from '../utils/intake';
+
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? '';
+const hasTurnstileSiteKey = Boolean(turnstileSiteKey);
+const turnstileMode = hasTurnstileSiteKey ? 'required' : import.meta.env.DEV ? 'manual' : 'disabled';
+const fieldClass = 'space-y-2';
+const labelClass = 'block text-sm font-bold text-slate-700';
+const inputClass =
+  'w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-[var(--color-deep-text)] transition placeholder:text-slate-300 focus:border-[var(--color-serene-blue)] focus:outline-none focus:ring-2 focus:ring-[rgba(127,166,192,0.18)] aria-[invalid=true]:border-red-400 aria-[invalid=true]:bg-red-50/70';
+const errorClass = 'hidden text-sm font-medium text-red-600';
+const requiredMarkClass = 'ml-1 text-[var(--color-serene-dark)]';
+---
+
+<BaseLayout
+  title={`Datos para iniciar terapia | ${SITE.shortName}`}
+  description="Formulario privado para datos administrativos de inicio de terapia."
+  noIndex={true}
+  enableTracking={false}
+  privatePage={true}
+  showFooter={false}
+>
+  <main id="main" class="min-h-screen bg-[#f5f8f6] px-4 py-6 text-[var(--color-deep-text)] md:px-8 md:py-10">
+    <section class="mx-auto max-w-4xl">
+      <div class="border-b border-slate-200 pb-6">
+        <p class="text-xs font-bold uppercase tracking-[0.22em] text-[var(--color-serene-dark)]">Formulario privado</p>
+        <h1 class="mt-3 font-serif text-4xl font-bold md:text-5xl">Datos para iniciar el espacio terapéutico</h1>
+        <p class="mt-4 max-w-3xl text-sm leading-7 text-slate-600 md:text-base">
+          Este formulario ordena datos administrativos y de facturación una vez confirmado el inicio de la terapia. No
+          hace falta incluir información clínica sensible por este medio.
+        </p>
+      </div>
+
+      <div
+        id="intakeLoadingState"
+        class="mt-8 rounded-3xl border border-slate-200 bg-white p-6 text-sm leading-7 text-slate-600 shadow-sm"
+        aria-live="polite"
+      >
+        Verificando el enlace de admisión...
+      </div>
+
+      <div
+        id="intakeUnavailableState"
+        class="mt-8 hidden rounded-3xl border border-amber-200 bg-amber-50 p-6 text-sm leading-7 text-amber-900 shadow-sm"
+        aria-live="polite"
+      >
+        <h2 class="font-serif text-2xl font-bold text-amber-950">No pudimos abrir el formulario</h2>
+        <p id="intakeUnavailableMessage" class="mt-3">
+          El enlace no está disponible. Si necesitás cargar o corregir datos, pedí un nuevo enlace.
+        </p>
+        <a class="mt-5 inline-flex font-bold underline underline-offset-4" href={`mailto:${SITE.email}`}>
+          Escribir al consultorio
+        </a>
+      </div>
+
+      <div
+        id="intakeSuccessState"
+        class="mt-8 hidden rounded-3xl border border-emerald-200 bg-emerald-50 p-6 text-sm leading-7 text-emerald-900 shadow-sm"
+        aria-live="polite"
+      >
+        <h2 class="font-serif text-2xl font-bold text-emerald-950">Datos enviados</h2>
+        <p class="mt-3">
+          Gracias. El enlace quedó cerrado para proteger la confidencialidad. Si necesitás corregir algún dato, escribí
+          al consultorio para solicitar un nuevo enlace.
+        </p>
+      </div>
+
+      <form
+        id="intakeForm"
+        class="mt-8 hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:p-7"
+        data-turnstile-mode={turnstileMode}
+        novalidate
+      >
+        <input id="intakeTokenInput" name="token" type="hidden" value="" />
+        <input id="intakePhoneInput" name="adulto_telefono" type="hidden" value="" />
+        <p class="hidden">
+          <label for="intakeBotField">No completar:</label>
+          <input id="intakeBotField" name="bot-field" />
+        </p>
+
+        <div class="rounded-2xl bg-[var(--color-serene-dark)]/5 p-4 text-sm leading-7 text-slate-600">
+          <strong class="text-[var(--color-deep-text)]">Importante:</strong> este formulario no es un canal de urgencias.
+          Ante una situación de riesgo o emergencia, comunicate con emergencias locales o acudí a una guardia.
+        </div>
+
+        <section class="mt-7" aria-labelledby="responsibleTitle">
+          <h2 id="responsibleTitle" class="font-serif text-2xl font-bold">Adulto responsable</h2>
+          <div class="mt-5 grid gap-5 md:grid-cols-2">
+            <div class={`${fieldClass} md:col-span-2`}>
+              <label class={labelClass} for="adultNameInput">
+                Nombre y apellido
+                <span aria-hidden="true" class={requiredMarkClass}>*</span>
+              </label>
+              <input
+                id="adultNameInput"
+                class={inputClass}
+                maxlength={INTAKE_FIELD_LIMITS.nameMax}
+                name="adulto_nombre"
+                required
+                type="text"
+                autocomplete="name"
+                aria-describedby="adultNameError"
+              />
+              <p id="adultNameError" class={errorClass} data-error-for="adulto_nombre"></p>
+            </div>
+
+            <div class={fieldClass}>
+              <label class={labelClass} for="adultDocumentInput">DNI / CUIL / CUIT</label>
+              <input
+                id="adultDocumentInput"
+                class={inputClass}
+                inputmode="numeric"
+                maxlength={INTAKE_FIELD_LIMITS.documentMax}
+                name="adulto_documento"
+                type="text"
+                aria-describedby="adultDocumentError"
+              />
+              <p id="adultDocumentError" class={errorClass} data-error-for="adulto_documento"></p>
+            </div>
+
+            <div class={fieldClass}>
+              <label class={labelClass} for="adultRelationshipInput">
+                Vínculo con el paciente
+                <span aria-hidden="true" class={requiredMarkClass}>*</span>
+              </label>
+              <select
+                id="adultRelationshipInput"
+                class={inputClass}
+                name="adulto_vinculo"
+                required
+                aria-describedby="adultRelationshipError"
+              >
+                <option value="">Seleccionar</option>
+                <option value="madre">Madre</option>
+                <option value="padre">Padre</option>
+                <option value="tutor">Tutor/a</option>
+                <option value="otro">Otro</option>
+              </select>
+              <p id="adultRelationshipError" class={errorClass} data-error-for="adulto_vinculo"></p>
+            </div>
+
+            <div class={fieldClass}>
+              <label class={labelClass} for="adultEmailInput">
+                Email de contacto
+                <span aria-hidden="true" class={requiredMarkClass}>*</span>
+              </label>
+              <input
+                id="adultEmailInput"
+                class={inputClass}
+                maxlength={INTAKE_FIELD_LIMITS.emailMax}
+                name="adulto_email"
+                required
+                type="email"
+                autocomplete="email"
+                aria-describedby="adultEmailError"
+              />
+              <p id="adultEmailError" class={errorClass} data-error-for="adulto_email"></p>
+            </div>
+
+            <div class={fieldClass}>
+              <label class={labelClass} for="intakePhoneDisplayInput">
+                Teléfono de contacto
+                <span aria-hidden="true" class={requiredMarkClass}>*</span>
+              </label>
+              <div
+                id="intakePhoneFieldShell"
+                class="flex items-stretch overflow-hidden rounded-2xl border border-slate-200 bg-white transition focus-within:border-[var(--color-serene-blue)] focus-within:ring-2 focus-within:ring-[rgba(127,166,192,0.18)] data-[invalid=true]:border-red-400 data-[invalid=true]:bg-red-50/70"
+              >
+                <span
+                  aria-hidden="true"
+                  class="flex select-none items-center border-r border-slate-200 px-4 text-sm font-semibold tracking-[0.12em] text-[var(--color-serene-dark)]"
+                >
+                  +54 9
+                </span>
+                <input
+                  id="intakePhoneDisplayInput"
+                  class="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-[var(--color-deep-text)] placeholder:text-slate-300 focus:outline-none"
+                  inputmode="numeric"
+                  maxlength="12"
+                  placeholder="11 XXXX-XXXX"
+                  required
+                  type="tel"
+                  autocomplete="tel-national"
+                  aria-describedby="adultPhoneError"
+                />
+              </div>
+              <p id="adultPhoneError" class={errorClass} data-error-for="adulto_telefono"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-8 border-t border-slate-100 pt-7" aria-labelledby="patientTitle">
+          <h2 id="patientTitle" class="font-serif text-2xl font-bold">Datos del paciente</h2>
+          <div class="mt-5 grid gap-5 md:grid-cols-2">
+            <div class={fieldClass}>
+              <label class={labelClass} for="patientNameInput">
+                Nombre y apellido
+                <span aria-hidden="true" class={requiredMarkClass}>*</span>
+              </label>
+              <input
+                id="patientNameInput"
+                class={inputClass}
+                maxlength={INTAKE_FIELD_LIMITS.nameMax}
+                name="paciente_nombre"
+                required
+                type="text"
+                aria-describedby="patientNameError"
+              />
+              <p id="patientNameError" class={errorClass} data-error-for="paciente_nombre"></p>
+            </div>
+
+            <div class={fieldClass}>
+              <label class={labelClass} for="patientBirthDateInput">
+                Fecha de nacimiento
+                <span aria-hidden="true" class={requiredMarkClass}>*</span>
+              </label>
+              <input
+                id="patientBirthDateInput"
+                class={inputClass}
+                name="paciente_fecha_nacimiento"
+                required
+                type="date"
+                aria-describedby="patientBirthDateError"
+              />
+              <p id="patientBirthDateError" class={errorClass} data-error-for="paciente_fecha_nacimiento"></p>
+            </div>
+
+            <div class={`${fieldClass} md:col-span-2`}>
+              <label class={labelClass} for="patientHealthPlanInput">Obra social o prepaga</label>
+              <input
+                id="patientHealthPlanInput"
+                class={inputClass}
+                maxlength={INTAKE_FIELD_LIMITS.healthPlanMax}
+                name="paciente_obra_social"
+                type="text"
+                aria-describedby="patientHealthPlanError"
+              />
+              <p id="patientHealthPlanError" class={errorClass} data-error-for="paciente_obra_social"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-8 border-t border-slate-100 pt-7" aria-labelledby="invoiceSectionTitle">
+          <h2 id="invoiceSectionTitle" class="font-serif text-2xl font-bold">Facturación</h2>
+          <div class="mt-5 flex items-start gap-3">
+            <input
+              id="needsInvoiceInput"
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-[var(--color-serene-dark)] focus:ring-[var(--color-serene-blue)]"
+              name="necesita_factura"
+              type="checkbox"
+            />
+            <label class="text-sm font-bold leading-6 text-slate-700" for="needsInvoiceInput">
+              Necesito factura para reintegro o presentación
+            </label>
+          </div>
+
+          <div id="invoiceFields" class="mt-5 hidden grid gap-5 md:grid-cols-2">
+            <div class={`${fieldClass} md:col-span-2`}>
+              <label class={labelClass} for="invoiceNameInput">Nombre o razón social</label>
+              <input
+                id="invoiceNameInput"
+                class={inputClass}
+                maxlength={INTAKE_FIELD_LIMITS.nameMax}
+                name="factura_nombre"
+                type="text"
+                aria-describedby="invoiceNameError"
+              />
+              <p id="invoiceNameError" class={errorClass} data-error-for="factura_nombre"></p>
+            </div>
+
+            <div class={fieldClass}>
+              <label class={labelClass} for="invoiceTaxIdInput">DNI / CUIL / CUIT</label>
+              <input
+                id="invoiceTaxIdInput"
+                class={inputClass}
+                inputmode="numeric"
+                maxlength={INTAKE_FIELD_LIMITS.documentMax}
+                name="factura_identificacion"
+                type="text"
+                aria-describedby="invoiceTaxIdError"
+              />
+              <p id="invoiceTaxIdError" class={errorClass} data-error-for="factura_identificacion"></p>
+            </div>
+
+            <div class={fieldClass}>
+              <label class={labelClass} for="invoiceTaxConditionInput">Condición frente al IVA</label>
+              <select
+                id="invoiceTaxConditionInput"
+                class={inputClass}
+                name="factura_condicion_iva"
+                aria-describedby="invoiceTaxConditionError"
+              >
+                <option value="">Seleccionar</option>
+                <option value="consumidor_final">Consumidor final</option>
+                <option value="monotributo">Monotributo</option>
+                <option value="responsable_inscripto">Responsable inscripto</option>
+                <option value="exento">Exento</option>
+                <option value="no_informa">No informa</option>
+              </select>
+              <p id="invoiceTaxConditionError" class={errorClass} data-error-for="factura_condicion_iva"></p>
+            </div>
+
+            <div class={fieldClass}>
+              <label class={labelClass} for="invoiceAddressInput">Domicilio fiscal</label>
+              <input
+                id="invoiceAddressInput"
+                class={inputClass}
+                maxlength={INTAKE_FIELD_LIMITS.invoiceAddressMax}
+                name="factura_domicilio"
+                type="text"
+                aria-describedby="invoiceAddressError"
+              />
+              <p id="invoiceAddressError" class={errorClass} data-error-for="factura_domicilio"></p>
+            </div>
+
+            <div class={fieldClass}>
+              <label class={labelClass} for="invoiceEmailInput">Email para factura</label>
+              <input
+                id="invoiceEmailInput"
+                class={inputClass}
+                maxlength={INTAKE_FIELD_LIMITS.emailMax}
+                name="factura_email"
+                type="email"
+                aria-describedby="invoiceEmailError"
+              />
+              <p id="invoiceEmailError" class={errorClass} data-error-for="factura_email"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-8 border-t border-slate-100 pt-7" aria-labelledby="consentTitle">
+          <h2 id="consentTitle" class="font-serif text-2xl font-bold">Confirmaciones</h2>
+          <div class="mt-5 space-y-4">
+            <div>
+              <label class="flex items-start gap-3 text-sm leading-7 text-slate-600" for="dataConsentInput">
+                <input
+                  id="dataConsentInput"
+                  class="mt-1 h-4 w-4 rounded border-slate-300 text-[var(--color-serene-dark)] focus:ring-[var(--color-serene-blue)]"
+                  name="autorizacion_datos"
+                  required
+                  type="checkbox"
+                />
+                <span>
+                  Confirmo que los datos son correctos y autorizo su uso para iniciar y administrar el espacio
+                  terapéutico. Leí la <a
+                    class="font-bold text-[var(--color-serene-dark)] underline underline-offset-2"
+                    href="/privacidad"
+                    target="_blank"
+                    rel="noreferrer">Política de Privacidad</a
+                  >.
+                  <span aria-hidden="true" class={requiredMarkClass}>*</span>
+                </span>
+              </label>
+              <p class={`${errorClass} ml-7`} data-error-for="autorizacion_datos"></p>
+            </div>
+
+            <div>
+              <label class="flex items-start gap-3 text-sm leading-7 text-slate-600" for="emergencyAckInput">
+                <input
+                  id="emergencyAckInput"
+                  class="mt-1 h-4 w-4 rounded border-slate-300 text-[var(--color-serene-dark)] focus:ring-[var(--color-serene-blue)]"
+                  name="confirmacion_urgencias"
+                  required
+                  type="checkbox"
+                />
+                <span>
+                  Entiendo que este formulario no es un canal de urgencias ni reemplaza una consulta profesional.
+                  <span aria-hidden="true" class={requiredMarkClass}>*</span>
+                </span>
+              </label>
+              <p class={`${errorClass} ml-7`} data-error-for="confirmacion_urgencias"></p>
+            </div>
+          </div>
+
+          <div class="mt-5 rounded-2xl bg-slate-50 p-4 text-xs leading-6 text-slate-600 md:text-sm">
+            {PRIVACY_POLICY.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </section>
+
+        <div class="mt-6 h-0 min-h-0 overflow-hidden md:h-auto md:overflow-visible">
+          {
+            hasTurnstileSiteKey && (
+              <div
+                id="intakeTurnstile"
+                class="cf-turnstile"
+                data-sitekey={turnstileSiteKey}
+                data-theme="light"
+                data-language="es"
+              />
+            )
+          }
+        </div>
+
+        <div class="mt-6">
+          <button
+            id="intakeSubmitButton"
+            class="cta-primary-button w-full rounded-2xl px-6 py-4 text-lg font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            type="submit"
+          >
+            Enviar datos administrativos
+          </button>
+          {
+            turnstileMode === 'disabled' && (
+              <p class="pt-3 text-center text-sm font-medium text-red-600">
+                El formulario no está disponible temporalmente porque falta configurar la verificación de seguridad.
+              </p>
+            )
+          }
+          <p id="intakeFormError" class="hidden pt-3 text-center text-sm font-medium text-red-600" aria-live="polite">
+          </p>
+        </div>
+      </form>
+    </section>
+  </main>
+</BaseLayout>
+
+{hasTurnstileSiteKey && <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js" />}
+
+<script>
+  import { initIntakeForm } from '../scripts/intake-form';
+
+  initIntakeForm();
+</script>

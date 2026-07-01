@@ -1,0 +1,272 @@
+---
+import '../styles/global.css';
+import lato400Woff2 from '@fontsource/lato/files/lato-latin-400-normal.woff2';
+import lato700Woff2 from '@fontsource/lato/files/lato-latin-700-normal.woff2';
+import playfairLatinWoff2 from '@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2';
+import { SITE } from '../utils/constants';
+import SiteFooter from '../components/SiteFooter.astro';
+import type { MetaProps } from '../utils/types';
+
+interface Props extends MetaProps {
+  schemaJson?: string;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  canonical,
+  ogImage = SITE.ogImage,
+  ogImageAlt = SITE.ogImageAlt,
+  ogType = 'website',
+  noIndex = false,
+  enableTracking = true,
+  privatePage = false,
+  showFooter = true,
+  schemaJson,
+} = Astro.props;
+
+const siteOrigin = Astro.site ?? new URL(SITE.url);
+const canonicalUrl = canonical ?? new URL(Astro.url.pathname, siteOrigin).toString();
+const absoluteOgImage = /^https?:\/\//.test(ogImage) ? ogImage : new URL(ogImage, siteOrigin).toString();
+const languageCanonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
+const hasGtm = !privatePage && enableTracking && Boolean(import.meta.env.PUBLIC_GOOGLE_TAG_MANAGER_ID);
+const hasDirectGa = !privatePage && enableTracking && Boolean(import.meta.env.PUBLIC_GOOGLE_ANALYTICS_ID) && !hasGtm;
+---
+
+<!doctype html>
+<html lang={SITE.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="shortcut icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+
+    <!-- DNS prefetch / preconnect for external resources -->
+    {
+      !privatePage && (
+        <>
+          <link rel="dns-prefetch" href="https://www.google.com" />
+          <link rel="dns-prefetch" href="https://wa.me" />
+        </>
+      )
+    }
+    {
+      enableTracking && (
+        <>
+          <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+          <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+          <link rel="preconnect" href="https://www.googletagmanager.com" />
+          <link rel="preconnect" href="https://www.google-analytics.com" crossorigin />
+        </>
+      )
+    }
+    <link rel="preload" href={playfairLatinWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={lato400Woff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={lato700Woff2} as="font" type="font/woff2" crossorigin />
+
+    <!-- Google Tag Manager -->
+    {
+      hasGtm && (
+        <script
+          is:inline
+          set:html={`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});function loadGtm(){if(w.__gtmLoaded)return;
+        w.__gtmLoaded=true;var f=d.getElementsByTagName(s)[0],j=d.createElement(s),
+        dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}
+        function scheduleGtm(){if('requestIdleCallback' in w){w.requestIdleCallback(loadGtm,{timeout:3500});}
+        else{w.setTimeout(loadGtm,0);}}w.addEventListener('load',scheduleGtm,{once:true});
+        w.addEventListener('pointerdown',loadGtm,{once:true,passive:true});
+        w.addEventListener('touchstart',loadGtm,{once:true,passive:true});
+        w.addEventListener('keydown',loadGtm,{once:true});})(window,document,'script','dataLayer','${import.meta.env.PUBLIC_GOOGLE_TAG_MANAGER_ID}');`}
+        />
+      )
+    }
+
+    <!-- Google Analytics 4 -->
+    {
+      hasDirectGa && (
+        <>
+          <script
+            is:inline
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${import.meta.env.PUBLIC_GOOGLE_ANALYTICS_ID}`}
+          />
+          <script
+            is:inline
+            set:html={`window.dataLayer = window.dataLayer || [];
+          window.__directGaEnabled = true;
+          window.gtag = function gtag(){window.dataLayer.push(arguments);}
+          window.gtag('js', new Date());
+          window.gtag('config', '${import.meta.env.PUBLIC_GOOGLE_ANALYTICS_ID}');`}
+          />
+        </>
+      )
+    }
+
+    <!-- SEO -->
+    <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={privatePage
+        ? 'noindex,nofollow,noarchive,nosnippet,noimageindex'
+        : noIndex
+          ? 'noindex,follow,max-image-preview:large'
+          : 'index,follow,max-image-preview:large'}
+    />
+    {privatePage && <meta name="referrer" content="no-referrer" />}
+    <meta name="theme-color" content={SITE.themeColor} />
+    {
+      !privatePage && (
+        <>
+          <meta name="author" content={SITE.name} />
+          <meta name="geo.region" content="AR-B" />
+          <meta name="geo.placename" content="Buenos Aires" />
+          <link rel="canonical" href={canonicalUrl} />
+          <link rel="alternate" hreflang="es-AR" href={languageCanonicalUrl} />
+          <link rel="alternate" hreflang="x-default" href={languageCanonicalUrl} />
+
+          <meta property="og:locale" content={SITE.ogLocale} />
+          <meta property="og:type" content={ogType} />
+          <meta property="og:site_name" content={SITE.shortName} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonicalUrl} />
+          <meta property="og:image" content={absoluteOgImage} />
+          <meta property="og:image:alt" content={ogImageAlt} />
+          <meta property="og:image:type" content={SITE.ogImageType} />
+          <meta property="og:image:width" content={String(SITE.ogImageWidth)} />
+          <meta property="og:image:height" content={String(SITE.ogImageHeight)} />
+
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={absoluteOgImage} />
+          <meta name="twitter:image:alt" content={ogImageAlt} />
+          {SITE.twitterSite && <meta name="twitter:site" content={SITE.twitterSite} />}
+        </>
+      )
+    }
+
+    <!-- JSON-LD -->
+    {!privatePage && schemaJson && <script type="application/ld+json" set:html={schemaJson} is:inline />}
+  </head>
+  <body class="bg-[var(--color-cool-bg)] text-[var(--color-deep-text)] font-sans antialiased">
+    <!-- Google Tag Manager (noscript) -->
+    {
+      hasGtm && (
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${import.meta.env.PUBLIC_GOOGLE_TAG_MANAGER_ID}`}
+            height="0"
+            width="0"
+            style="display:none;visibility:hidden"
+            title="GTM iframe"
+          />
+        </noscript>
+      )
+    }
+    <!-- Skip link -->
+    <a
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-white focus:text-gray-900 focus:px-4 focus:py-2 focus:rounded-lg focus:shadow"
+      href="#main"
+    >
+      Saltar al contenido
+    </a>
+
+    <slot />
+    {showFooter && <SiteFooter />}
+
+    <script is:inline>
+      (() => {
+        const getHashTarget = (hash = window.location.hash) => {
+          if (!hash || hash === '#inicio') return null;
+
+          const targetId = decodeURIComponent(hash.slice(1));
+          const target = document.getElementById(targetId);
+          return target instanceof HTMLElement ? target : null;
+        };
+
+        const alignHashTarget = (hash = window.location.hash) => {
+          const target = getHashTarget(hash);
+          if (!target) return;
+
+          const nav = document.getElementById('siteNav');
+          const navBottom = nav instanceof HTMLElement ? nav.getBoundingClientRect().bottom : 0;
+          const nextTop = window.scrollY + target.getBoundingClientRect().top - navBottom;
+
+          if (Math.abs(nextTop - window.scrollY) < 2) return;
+
+          window.scrollTo({
+            top: Math.max(Math.round(nextTop), 0),
+            behavior: 'auto',
+          });
+        };
+
+        const scheduleHashAlignment = (hash = window.location.hash) => {
+          if (!hash || hash === '#inicio') return;
+
+          const runAlignment = () => {
+            window.requestAnimationFrame(() => {
+              window.requestAnimationFrame(() => {
+                alignHashTarget(hash);
+              });
+            });
+          };
+
+          runAlignment();
+          window.setTimeout(runAlignment, 120);
+          window.setTimeout(runAlignment, 360);
+          window.addEventListener('load', runAlignment, { once: true });
+          window.addEventListener('pageshow', runAlignment, { once: true });
+
+          if ('fonts' in document) {
+            void document.fonts.ready.then(runAlignment).catch(() => undefined);
+          }
+        };
+
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented) return;
+          if (event.button !== 0) return;
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+
+          const link = target.closest('a[href]');
+          if (!(link instanceof HTMLAnchorElement)) return;
+
+          const destination = new URL(link.href, window.location.href);
+          if (destination.origin !== window.location.origin) return;
+          if (destination.pathname !== window.location.pathname) return;
+          if (destination.search !== window.location.search) return;
+          if (!destination.hash || destination.hash === '#inicio') return;
+
+          event.preventDefault();
+
+          if (window.location.hash !== destination.hash) {
+            window.history.pushState(
+              null,
+              '',
+              `${window.location.pathname}${window.location.search}${destination.hash}`,
+            );
+          }
+
+          scheduleHashAlignment(destination.hash);
+        });
+
+        if (window.location.hash && window.location.hash !== '#inicio') {
+          scheduleHashAlignment(window.location.hash);
+        }
+
+        window.addEventListener('hashchange', () => {
+          scheduleHashAlignment(window.location.hash);
+        });
+      })();
+    </script>
+  </body>
+</html>

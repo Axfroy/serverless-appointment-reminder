@@ -1,0 +1,206 @@
+---
+import { SITE } from '../utils/constants';
+import type { NavItem } from '../data/home';
+
+interface Props {
+  links: readonly NavItem[];
+  basePath?: string;
+}
+
+const { links, basePath = '' } = Astro.props as Props;
+const resolveHref = (href: `#${string}`) => `${basePath}${href}`;
+const contactHref = resolveHref('#contacto');
+---
+
+<nav id="siteNav" class="fixed w-full z-50 border-b border-transparent">
+  <div class="section-inner">
+    <div class="flex justify-between items-center h-16 md:h-20 relative">
+      <div class="flex-shrink-0 flex items-center">
+        <a
+          href={resolveHref('#inicio')}
+          class="font-serif text-lg md:text-xl font-bold text-gray-800 tracking-wide hover:text-[var(--color-serene-blue)] transition"
+        >
+          {SITE.shortName}
+        </a>
+      </div>
+
+      <div class="hidden md:flex space-x-8 items-center">
+        {
+          links.map((link) => (
+            <a
+              class="text-gray-600 hover:text-[var(--color-serene-blue)] text-sm font-medium transition duration-300"
+              href={resolveHref(link.href)}
+            >
+              {link.label}
+            </a>
+          ))
+        }
+        <a
+          class="cta-primary-button px-5 py-2 rounded-full text-white font-bold"
+          href={contactHref}
+          data-nav-cta="nav_desktop"
+        >
+          Solicitar primera entrevista
+        </a>
+      </div>
+
+      <button
+        aria-controls="mobileMenu"
+        aria-expanded="false"
+        class="md:hidden inline-flex items-center justify-center px-3 py-2 text-gray-700 hover:bg-white transition"
+        data-ready="false"
+        type="button"
+      >
+        <span class="sr-only" data-menu-label>Abrir menú</span>
+        <svg
+          class="w-6 h-6"
+          data-menu-icon-closed
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+        <svg
+          class="hidden w-6 h-6"
+          data-menu-icon-open
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+
+      <div
+        id="mobileMenu"
+        aria-hidden="true"
+        class="md:hidden fixed inset-x-0 top-16 z-50 border-t border-gray-100 bg-[var(--color-cool-bg)]/95 backdrop-blur-md shadow-lg"
+        hidden
+      >
+        <div class="w-full px-4 py-4 grid gap-2 text-sm">
+          {
+            links.map((link) => (
+              <a
+                class="text-gray-700 hover:text-[var(--color-serene-blue)] hover:bg-white/70 rounded-lg px-3 py-2 font-medium transition"
+                href={resolveHref(link.href)}
+                data-mobile-nav-link
+              >
+                {link.label}
+              </a>
+            ))
+          }
+          <a
+            class="cta-primary-button mt-2 flex w-full items-center justify-center px-5 py-3 rounded-full text-white font-bold"
+            href={contactHref}
+            data-mobile-nav-link
+            data-nav-cta="nav_mobile"
+          >
+            Solicitar primera entrevista
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<script is:inline>
+  (() => {
+    const nav = document.getElementById('siteNav');
+    if (!nav) return;
+
+    const menuToggle = nav.querySelector('button[aria-controls="mobileMenu"]');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const menuLabel = nav.querySelector('[data-menu-label]');
+    const closedIcon = nav.querySelector('[data-menu-icon-closed]');
+    const openIcon = nav.querySelector('[data-menu-icon-open]');
+
+    const pushNavCtaEvent = (location, href) => {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'cta_click',
+        event_category: 'engagement',
+        event_label: location,
+        cta_location: location,
+        link_url: href,
+      });
+    };
+
+    const setMenuState = (isOpen) => {
+      if (!(menuToggle instanceof HTMLButtonElement) || !(mobileMenu instanceof HTMLElement)) return;
+
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+      menuToggle.dataset.ready = 'true';
+      mobileMenu.hidden = !isOpen;
+      mobileMenu.setAttribute('aria-hidden', String(!isOpen));
+
+      if (menuLabel instanceof HTMLElement) {
+        menuLabel.textContent = isOpen ? 'Cerrar menú' : 'Abrir menú';
+      }
+
+      if (closedIcon instanceof SVGElement) {
+        closedIcon.classList.toggle('hidden', isOpen);
+      }
+
+      if (openIcon instanceof SVGElement) {
+        openIcon.classList.toggle('hidden', !isOpen);
+      }
+    };
+
+    const closeMenu = () => setMenuState(false);
+    const isDesktopViewport = () => window.innerWidth >= 768;
+
+    const syncScrolledState = () => {
+      nav.classList.toggle('nav-scrolled', window.scrollY > 8);
+    };
+
+    if (menuToggle instanceof HTMLButtonElement) {
+      menuToggle.addEventListener('click', () => {
+        if (isDesktopViewport()) {
+          closeMenu();
+          return;
+        }
+
+        const nextState = menuToggle.getAttribute('aria-expanded') !== 'true';
+        setMenuState(nextState);
+      });
+    }
+
+    nav.querySelectorAll('[data-mobile-nav-link]').forEach((link) => {
+      link.addEventListener('click', () => {
+        closeMenu();
+      });
+    });
+
+    nav.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const link = target.closest('a[data-nav-cta]');
+      if (!(link instanceof HTMLAnchorElement)) return;
+
+      const location = link.dataset.navCta;
+      if (!location) return;
+
+      pushNavCtaEvent(location, link.href);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeMenu();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (isDesktopViewport()) {
+        closeMenu();
+      }
+    });
+
+    setMenuState(false);
+    syncScrolledState();
+    window.addEventListener('scroll', syncScrolledState, { passive: true });
+  })();
+</script>

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "appointment-reminders-email-service",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-03-30",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "contacto@ejemplo.com",
+    },
+  ],
+}

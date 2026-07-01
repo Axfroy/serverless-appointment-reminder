@@ -1,0 +1,24 @@
+---
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+  as?: HTMLTag;
+  class?: string;
+  id?: string;
+  innerClass?: string;
+}
+
+const {
+  as: Tag = 'section',
+  class: className,
+  id,
+  innerClass,
+  ...rest
+} = Astro.props as Props & Record<string, unknown>;
+---
+
+<Tag {...rest} id={id} class:list={['section-shell', className]} data-section data-section-id={id}>
+  <div class:list={['section-inner', innerClass]} data-section-anchor>
+    <slot />
+  </div>
+</Tag>
